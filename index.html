@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Asix Wedding Digital</title>
+  <meta name="description" content="Undangan Pernikahan Digital Elegan, Interaktif & Siap Custom">
+  <meta id="metaThemeColor" name="theme-color" content="#071A3D">
+  <link id="appFavicon" rel="icon" type="image/png" href="/icon-192.png">
+  <link id="appAppleIcon" rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Dancing+Script:wght@500;700&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="no-marquee">
+
+  <!-- ==================== 1. ONBOARDING 7 ELEMEN ASIX STUDIO ==================== -->
+  <section id="onboardingScreen" class="onboarding-screen hidden" aria-label="Onboarding Asix Studio">
+    <div class="onboarding-card">
+      <div class="ob-badge-pill">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Asix Studio</span>
+      </div>
+      <div class="ob-logo-ring">
+        <img id="obLogoImg" src="/logo-asix.png" alt="Logo Asix Studio" onerror="this.classList.add('hidden');document.getElementById('obLogoFallback').classList.remove('hidden');">
+        <span id="obLogoFallback" class="ob-logo-fallback hidden">ASIX</span>
+      </div>
+      <div class="ob-title-pill">Asix Wedding Digital</div>
+      <div class="ob-welcome-box">
+        <p class="ob-welcome-title">Selamat Datang di Asix Studio</p>
+        <p class="ob-welcome-sub">Undangan Pernikahan Digital Elegan, Interaktif &amp; Siap Custom</p>
+        <p class="ob-welcome-hint">Tempel link dari team asix di bawah ini</p>
+      </div>
+      <form id="onboardingForm" class="ob-form" autocomplete="off">
+        <input id="onboardingApiInput" class="ob-input" type="text" placeholder="tempel kode dari team asix ke sini" required>
+        <div id="onboardingError" class="ob-error hidden"></div>
+        <button id="btnConnectApi" class="ob-btn-cta" type="submit"><span>Hubungkan Undangan</span><span aria-hidden="true">-&gt;</span></button>
+      </form>
+      <div class="ob-footer-box">
+        <strong>Powered by Asix Studio</strong>
+        <em>Ingin punya web app custom sendiri?</em>
+        <a class="ob-footer-wa" href="https://wa.me/6285113148357" target="_blank" rel="noopener">Hub Asix Studio 0851-1314-8357</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. COVER SAMPUL PERSONAL ==================== -->
+  <section id="coverScreen" class="cover-screen hidden" aria-label="Sampul Undangan Pernikahan">
+    <div id="coverSparkles" class="cover-sparkles" aria-hidden="true">
+      <span class="sparkle-dot"></span><span class="sparkle-dot"></span><span class="sparkle-dot"></span><span class="sparkle-dot"></span><span class="sparkle-dot"></span>
+      <span class="sparkle-dot"></span><span class="sparkle-dot"></span><span class="sparkle-dot"></span><span class="sparkle-dot"></span><span class="sparkle-dot"></span>
+    </div>
+    <div class="cover-frame">
+      <svg class="cover-ornament tl" viewBox="0 0 100 100" fill="none"><path d="M8 92 C8 38 38 8 92 8" stroke="currentColor" stroke-width="1.6"/><path d="M16 68 C22 44 44 22 68 16" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="24" cy="24" r="4" fill="#F8FAFC"/><circle cx="44" cy="14" r="2.5" fill="currentColor"/><circle cx="14" cy="44" r="2.5" fill="currentColor"/></svg>
+      <svg class="cover-ornament tr" viewBox="0 0 100 100" fill="none"><path d="M8 92 C8 38 38 8 92 8" stroke="currentColor" stroke-width="1.6"/><path d="M16 68 C22 44 44 22 68 16" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="24" cy="24" r="4" fill="#F8FAFC"/><circle cx="44" cy="14" r="2.5" fill="currentColor"/><circle cx="14" cy="44" r="2.5" fill="currentColor"/></svg>
+      <svg class="cover-ornament bl" viewBox="0 0 100 100" fill="none"><path d="M8 92 C8 38 38 8 92 8" stroke="currentColor" stroke-width="1.6"/><path d="M16 68 C22 44 44 22 68 16" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="24" cy="24" r="4" fill="#F8FAFC"/><circle cx="44" cy="14" r="2.5" fill="currentColor"/><circle cx="14" cy="44" r="2.5" fill="currentColor"/></svg>
+      <svg class="cover-ornament br" viewBox="0 0 100 100" fill="none"><path d="M8 92 C8 38 38 8 92 8" stroke="currentColor" stroke-width="1.6"/><path d="M16 68 C22 44 44 22 68 16" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="24" cy="24" r="4" fill="#F8FAFC"/><circle cx="44" cy="14" r="2.5" fill="currentColor"/><circle cx="14" cy="44" r="2.5" fill="currentColor"/></svg>
+
+      <div id="coverMonogram" class="cover-monogram">C &amp; R</div>
+      <p id="coverTagline" class="cover-kicker">The Wedding of</p>
+      <div id="coverPhotoWrap" class="cover-photo-wrap hidden"><img id="coverPhotoImg" src="" alt="Foto Mempelai"></div>
+      <h1 id="coverCoupleNames" class="cover-couple">Cinta &amp; Rangga</h1>
+      <p id="coverPembuka" style="font-size:0.82rem;color:var(--text-muted);margin:0 0 12px;"></p>
+
+      <div class="editorial-date-block" aria-label="Tanggal Pernikahan">
+        <span id="coverDayName" class="ed-side">MINGGU</span>
+        <div class="ed-center">
+          <span id="coverDateNum" class="ed-daynum">14</span>
+          <span id="coverMonthName" class="ed-month">FEB</span>
+          <span id="coverYearNum" class="ed-year">2027</span>
+        </div>
+        <span id="coverTimeText" class="ed-side">08:00 WIB</span>
+      </div>
+
+      <div class="cover-guest-box">
+        <p id="coverSapaan" class="cover-guest-label">Kepada Yth. Bapak/Ibu/Saudara/i</p>
+        <p id="coverGuestName" class="cover-guest-name">Tamu Undangan</p>
+      </div>
+      <button id="btnOpenInvitation" class="btn-open-cover" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span>Buka Undangan</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 3. RUNNING TEXT ALWAYS-VISIBLE GLOSSY ==================== -->
+  <div id="runningTextBar" class="running-text-bar hidden" role="marquee" aria-live="off">
+    <div id="runningTextTrack" class="running-text-track">
+      <span id="marqueeTextA" class="marquee-chunk"></span>
+      <span id="marqueeTextB" class="marquee-chunk" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <!-- ==================== 4. MAIN APP SHELL ==================== -->
+  <div id="appShell" class="app-shell hidden">
+    <aside id="appSidebar" class="app-sidebar" aria-label="Navigasi Desktop">
+      <div class="sidebar-top">
+        <div class="header-brand">
+          <img id="sidebarLogo" class="header-logo" src="/icon-192.png" alt="Logo">
+          <div class="sidebar-title-wrap header-brand-text">
+            <p id="sidebarTitle" class="header-title">Cinta &amp; Rangga</p>
+            <p id="sidebarSubtitle" class="header-subtitle">Asix Wedding Digital</p>
+          </div>
+        </div>
+        <button id="btnToggleSidebar" class="icon-btn" type="button" title="Ciutkan / Lebarkan Menu" aria-label="Toggle Sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNavList">
+        <button class="nav-item active" data-view="beranda" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg><span class="nav-label">Undangan</span></button>
+        <button class="nav-item" data-view="acara" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="nav-label">Acara &amp; Peta</span></button>
+        <button class="nav-item" data-view="galeri" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span class="nav-label">Galeri &amp; Kisah</span></button>
+        <button class="nav-item" data-view="rsvp" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="nav-label">RSVP &amp; Ucapan</span></button>
+        <button class="nav-item" data-view="amplop" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span class="nav-label">Amplop Digital</span></button>
+        <button class="nav-item" data-view="info" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span class="nav-label">Info</span></button>
+      </nav>
+      <div class="sidebar-footer"><span class="sidebar-footer-note">Powered by <strong style="color:var(--asix-orange)">Asix Studio</strong></span></div>
+    </aside>
+
+    <header id="appHeader" class="app-header">
+      <div class="header-brand">
+        <img id="headerLogo" class="header-logo" src="/icon-192.png" alt="Logo">
+        <div class="header-brand-text">
+          <p id="headerTitle" class="header-title">Asix Wedding Digital</p>
+          <p id="headerSubtitle" class="header-subtitle">The Wedding of Cinta &amp; Rangga</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnHeaderAdmin" class="btn btn-outline btn-sm hidden" type="button">Panel Admin</button>
+        <button id="btnRefreshData" class="icon-btn" type="button" title="Muat Ulang Data" aria-label="Muat Ulang">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+        <button id="btnThemeToggle" class="icon-btn" type="button" title="Ganti Mode Terang / Gelap" aria-label="Ganti Tema">
+          <svg id="iconThemeSun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="iconThemeMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="mainContent" class="main-content">
+      <div id="loadingSkeleton" class="page-view hidden">
+        <div class="card-solid"><div class="skeleton-line" style="width:45%;height:26px;margin:0 auto 14px;"></div><div class="skeleton-line" style="width:78%;height:42px;margin:0 auto 14px;"></div><div class="skeleton-line" style="width:60%;margin:0 auto;"></div></div>
+        <div class="grid-2"><div class="card-solid"><div class="skeleton-line" style="height:140px;"></div></div><div class="card-solid"><div class="skeleton-line" style="height:140px;"></div></div></div>
+      </div>
+
+      <!-- VIEW 1: BERANDA -->
+      <section id="view-beranda" class="page-view">
+        <div class="hero-card">
+          <p id="heroTagline" class="cover-kicker">The Wedding of</p>
+          <h2 id="heroCoupleTitle" class="hero-couple-title hero-anim-fade-slide">Cinta &amp; Rangga</h2>
+          <p id="heroTanggalTampil" style="margin:0 0 6px;font-weight:700;">Minggu, 14 Februari 2027</p>
+          <p id="heroGuestBadge" style="margin:0 0 12px;font-size:0.84rem;color:var(--text-muted);"></p>
+          <div class="countdown-grid" aria-label="Hitung Mundur Hari Bahagia">
+            <div class="cd-box"><span id="cdDays" class="cd-num">00</span><span class="cd-lbl">Hari</span></div>
+            <div class="cd-box"><span id="cdHours" class="cd-num">00</span><span class="cd-lbl">Jam</span></div>
+            <div class="cd-box"><span id="cdMins" class="cd-num">00</span><span class="cd-lbl">Menit</span></div>
+            <div class="cd-box"><span id="cdSecs" class="cd-num">00</span><span class="cd-lbl">Detik</span></div>
+          </div>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            <button id="btnGoRsvp" class="btn btn-primary" type="button">Konfirmasi RSVP</button>
+            <button id="btnGoAcara" class="btn btn-outline" type="button">Lihat Lokasi &amp; Jadwal</button>
+          </div>
+        </div>
+
+        <blockquote id="ayatBox" class="ayat-box"><span id="ayatKutipan"></span><cite id="ayatSumber" class="ayat-source"></cite></blockquote>
+
+        <div class="section-head"><div><h3 class="section-title">Mempelai Berbahagia</h3><p class="section-sub">Dengan memohon rahmat dan ridho-Nya, kami mengundang Anda merayakan cinta kami.</p></div></div>
+        <div class="grid-2" style="margin-bottom:18px;">
+          <article class="card-solid couple-card">
+            <img id="priaFoto" class="couple-avatar" src="/icon-192.png" alt="Mempelai Pria">
+            <h4 id="priaPanggilan" class="couple-name-callig">Rangga</h4>
+            <p id="priaNamaLengkap" class="couple-fullname">Rangga Pratama, S.Kom</p>
+            <p id="priaOrtu" class="couple-ortu"></p>
+            <a id="priaIgLink" class="btn btn-outline btn-sm hidden" href="#" target="_blank" rel="noopener">Instagram</a>
+          </article>
+          <article class="card-solid couple-card">
+            <img id="wanitaFoto" class="couple-avatar" src="/icon-192.png" alt="Mempelai Wanita">
+            <h4 id="wanitaPanggilan" class="couple-name-callig">Cinta</h4>
+            <p id="wanitaNamaLengkap" class="couple-fullname">Cinta Kirana, S.E</p>
+            <p id="wanitaOrtu" class="couple-ortu"></p>
+            <a id="wanitaIgLink" class="btn btn-outline btn-sm hidden" href="#" target="_blank" rel="noopener">Instagram</a>
+          </article>
+        </div>
+
+        <div id="blockDresscode" class="card-solid hidden">
+          <h3 id="dresscodeJudul" class="section-title" style="margin-bottom:6px;">Dresscode</h3>
+          <div id="dresscodeSwatches" class="swatch-row"></div>
+          <p id="dresscodeCatatan" class="section-sub" style="white-space:pre-line;"></p>
+        </div>
+        <div id="blockStreaming" class="card-solid hidden">
+          <h3 id="streamingJudul" class="section-title" style="margin-bottom:6px;">Live Streaming</h3>
+          <p id="streamingCatatan" class="section-sub" style="margin-bottom:12px;"></p>
+          <a id="streamingLinkBtn" class="btn btn-primary" href="#" target="_blank" rel="noopener">Tonton Siaran Langsung</a>
+        </div>
+        <div id="blockAdab" class="card-solid hidden">
+          <h3 id="adabJudul" class="section-title" style="margin-bottom:8px;">Adab Walimah &amp; Catatan Keluarga</h3>
+          <p id="adabCatatan" style="margin:0;font-size:0.9rem;white-space:pre-line;color:var(--text-muted);"></p>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ACARA & PETA -->
+      <section id="view-acara" class="page-view hidden">
+        <div class="section-head"><div><h2 class="section-title">Rangkaian Acara &amp; Lokasi</h2><p class="section-sub">Simpan jadwal ke Google Calendar dan ikuti petunjuk arah langsung dari peta.</p></div></div>
+        <div class="grid-2">
+          <article class="card-solid">
+            <span class="badge badge-hadir" style="margin-bottom:8px;">Sesi 1</span>
+            <h3 id="akadJudul" style="margin:0 0 8px;">Akad Nikah</h3>
+            <p id="akadTanggalText" style="margin:0 0 4px;font-weight:700;"></p>
+            <p id="akadWaktuText" style="margin:0 0 8px;color:var(--accent-soft);font-weight:700;"></p>
+            <p id="akadTempatText" style="margin:0 0 4px;font-weight:700;"></p>
+            <p id="akadAlamatText" class="section-sub" style="margin-bottom:14px;"></p>
+            <a id="btnCalAkad" class="btn btn-outline btn-sm" href="#" target="_blank" rel="noopener">Simpan ke Google Calendar</a>
+          </article>
+          <article class="card-solid">
+            <span class="badge badge-ragu" style="margin-bottom:8px;">Sesi 2</span>
+            <h3 id="resepsiJudul" style="margin:0 0 8px;">Resepsi Pernikahan</h3>
+            <p id="resepsiTanggalText" style="margin:0 0 4px;font-weight:700;"></p>
+            <p id="resepsiWaktuText" style="margin:0 0 8px;color:var(--accent-soft);font-weight:700;"></p>
+            <p id="resepsiTempatText" style="margin:0 0 4px;font-weight:700;"></p>
+            <p id="resepsiAlamatText" class="section-sub" style="margin-bottom:14px;"></p>
+            <a id="btnCalResepsi" class="btn btn-outline btn-sm" href="#" target="_blank" rel="noopener">Simpan ke Google Calendar</a>
+          </article>
+        </div>
+        <div class="card-solid">
+          <div class="section-head">
+            <div><h3 class="section-title">Peta Lokasi Acara</h3><p id="acaraMapAddress" class="section-sub"></p></div>
+            <a id="btnAcaraOpenMaps" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Buka Google Maps</a>
+          </div>
+          <div id="acaraMapEmbedWrap" class="map-embed-wrap"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: GALERI & KISAH CINTA -->
+      <section id="view-galeri" class="page-view hidden">
+        <div class="section-head"><div><h2 class="section-title">Galeri Momen Bahagia</h2><p class="section-sub">Ketuk foto mana saja untuk memperbesar tampilan (Lightbox).</p></div></div>
+        <div id="galeriGrid" class="galeri-grid" style="margin-bottom:24px;"></div>
+        <div id="galeriEmpty" class="card-solid hidden" style="text-align:center;color:var(--text-muted);">Belum ada foto galeri yang ditampilkan.</div>
+        <div id="blockLoveStory" class="hidden">
+          <div class="section-head"><div><h3 class="section-title">Kisah Cinta Kami</h3><p class="section-sub">Jejak langkah kecil yang mempertemukan dua hati.</p></div></div>
+          <div id="loveStoryTimeline" class="timeline-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RSVP & BUKU TAMU -->
+      <section id="view-rsvp" class="page-view hidden">
+        <div class="section-head"><div><h2 class="section-title">RSVP &amp; Buku Tamu</h2><p class="section-sub">Konfirmasikan kehadiran Anda dan tuliskan doa terbaik untuk kedua mempelai.</p></div></div>
+        <div class="grid-4" style="margin-bottom:16px;">
+          <div class="stat-card"><div id="statTotalPax" class="stat-num">0</div><div class="stat-label">Total Tamu (Pax)</div></div>
+          <div class="stat-card"><div id="statHadir" class="stat-num">0</div><div class="stat-label">Hadir</div></div>
+          <div class="stat-card"><div id="statRagu" class="stat-num">0</div><div class="stat-label">Masih Ragu</div></div>
+          <div class="stat-card"><div id="statTidakHadir" class="stat-num">0</div><div class="stat-label">Tidak Hadir</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card-solid">
+            <h3 style="margin:0 0 12px;">Kirim Konfirmasi &amp; Ucapan</h3>
+            <form id="rsvpForm">
+              <div class="form-group"><label class="form-label" for="rsvpNama">Nama Lengkap / Panggilan</label><input id="rsvpNama" class="form-control" type="text" maxlength="100" placeholder="Contoh: Budi Santoso" required></div>
+              <div class="grid-2" style="gap:10px;">
+                <div class="form-group"><label class="form-label" for="rsvpStatus">Status Kehadiran</label><select id="rsvpStatus" class="form-control" required><option value="Hadir">Hadir</option><option value="Ragu">Ragu</option><option value="Tidak Hadir">Tidak Hadir</option></select></div>
+                <div class="form-group" id="rsvpPaxGroup"><label class="form-label" for="rsvpPax">Jumlah Tamu (Pax)</label><select id="rsvpPax" class="form-control"><option value="1">1 Orang</option><option value="2">2 Orang</option><option value="3">3 Orang</option><option value="4">4 Orang</option><option value="5">5 Orang</option></select></div>
+              </div>
+              <div class="form-group"><label class="form-label" for="rsvpUcapan">Ucapan &amp; Doa Restu</label><textarea id="rsvpUcapan" class="form-control" maxlength="500" placeholder="Tuliskan doa terbaik Anda untuk kedua mempelai..." required></textarea></div>
+              <button id="btnSubmitRsvp" class="btn btn-primary btn-full" type="submit">Kirim Konfirmasi &amp; Ucapan</button>
+            </form>
+          </div>
+          <div class="card-solid">
+            <h3 style="margin:0 0 6px;">Daftar Tamu Hadir</h3>
+            <p class="section-sub">Tamu yang telah mengonfirmasi akan hadir merayakan hari bahagia.</p>
+            <div id="daftarHadirWrap" class="guest-pill-list"></div>
+          </div>
+        </div>
+        <div class="section-head" style="margin-top:8px;"><h3 class="section-title">Ucapan &amp; Doa Tamu (<span id="rsvpTotalCount">0</span>)</h3></div>
+        <div id="rsvpFeedList"></div>
+      </section>
+
+      <!-- VIEW 5: AMPLOP DIGITAL -->
+      <section id="view-amplop" class="page-view hidden">
+        <div class="section-head"><div><h2 class="section-title">Amplop Digital &amp; Tanda Kasih</h2><p id="amplopCatatan" class="section-sub"></p></div></div>
+        <div id="amplopDisabledMsg" class="card-solid hidden" style="text-align:center;color:var(--text-muted);">Fitur amplop digital sedang dinonaktifkan oleh mempelai. Doa restu Anda sudah sangat berarti bagi kami.</div>
+        <div id="amplopContentWrap">
+          <div id="rekeningList" class="grid-2"></div>
+          <div class="grid-2">
+            <div id="qrisDisplayBox" class="card-solid hidden" style="text-align:center;">
+              <h3 style="margin:0 0 8px;">Scan QRIS</h3>
+              <img id="qrisDisplayImg" src="" alt="QRIS Mempelai" style="max-width:240px;margin:0 auto 10px;border-radius:14px;border:1px solid var(--border);background:#FFF;">
+              <p class="section-sub">Pindai melalui aplikasi m-Banking atau E-Wallet Anda.</p>
+            </div>
+            <div id="kadoDisplayBox" class="card-solid hidden">
+              <h3 style="margin:0 0 8px;">Kirim Kado Fisik</h3>
+              <p id="kadoPenerimaText" style="margin:0 0 4px;font-weight:700;"></p>
+              <p id="kadoAlamatText" class="section-sub" style="margin-bottom:8px;white-space:pre-line;"></p>
+              <p id="kadoHpText" style="margin:0 0 12px;font-size:0.86rem;font-weight:600;"></p>
+              <button id="btnCopyKado" class="btn btn-outline btn-sm" type="button">Salin Alamat Kado</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: INFO UNDANGAN (PALING KANAN) -->
+      <section id="view-info" class="page-view hidden">
+        <div class="section-head"><div><h2 class="section-title">Info Undangan &amp; Akses Cepat</h2><p class="section-sub">Kontak keluarga, lokasi peta langsung tampil, Kartu QR akses cepat, dan akses Admin.</p></div></div>
+        <div class="grid-2">
+          <div class="card-solid">
+            <h3 style="margin:0 0 10px;">Kontak Keluarga &amp; Informasi</h3>
+            <p id="infoJamOperasional" class="section-sub" style="margin-bottom:10px;"></p>
+            <p id="infoLinkMedsos" style="margin:0 0 14px;font-size:0.86rem;font-weight:600;"></p>
+            <div id="infoKontakKeluarga" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;"></div>
+            <button id="btnInfoAdminAccess" class="btn btn-outline btn-full" type="button">Login Admin Mempelai</button>
+          </div>
+          <div class="card-solid qr-card-wrap">
+            <h3 style="margin:0;">Kartu QR Undangan Digital</h3>
+            <p class="section-sub" style="margin:0;">Scan QR ini untuk langsung membuka undangan tanpa Onboarding.</p>
+            <canvas id="infoQrCanvas" class="qr-preview-canvas" width="540" height="680"></canvas>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+              <button id="btnDownloadInfoQr" class="btn btn-primary btn-sm" type="button">Unduh Kartu QR PNG</button>
+              <button id="btnCopyBaseLink" class="btn btn-outline btn-sm" type="button">Salin Link Undangan</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-solid">
+          <div class="section-head">
+            <div><h3 class="section-title">Peta Google Maps</h3><p id="infoMapAddress" class="section-sub"></p></div>
+            <a id="btnInfoOpenMaps" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Buka Google Maps</a>
+          </div>
+          <div id="infoMapEmbedWrap" class="map-embed-wrap"></div>
+        </div>
+        <div class="asix-watermark-bar">
+          <strong>Powered by Asix Studio</strong> • Ingin punya web app undangan custom sendiri?<br>
+          <a id="infoWaSupportLink" href="https://wa.me/6285113148357" target="_blank" rel="noopener">Hub Asix Studio 0851-1314-8357</a>
+        </div>
+      </section>
+
+      <!-- VIEW 7: PANEL ADMIN LENGKAP -->
+      <section id="view-admin" class="page-view hidden">
+        <div class="card-solid" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div><h2 class="section-title">Panel Admin Mempelai</h2><p id="adminUserBadge" class="section-sub">Login sebagai admin</p></div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button id="btnOwnerKey" class="icon-btn" type="button" title="Kunci Owner: Ganti / Reset Backend API" aria-label="Pengaturan Backend Owner">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            </button>
+            <button id="btnBackToPublic" class="btn btn-outline btn-sm" type="button">Lihat Undangan</button>
+            <button id="btnAdminLogout" class="btn btn-danger btn-sm" type="button">Logout</button>
+          </div>
+        </div>
+
+        <div id="adminTabs" class="admin-tabs" role="tablist">
+          <button class="admin-tab-btn active" data-admintab="identitas" type="button">1. Mempelai &amp; Cover</button>
+          <button class="admin-tab-btn" data-admintab="acara" type="button">2. Acara &amp; Info</button>
+          <button class="admin-tab-btn" data-admintab="tampilan" type="button">3. Tema, Font &amp; Musik</button>
+          <button class="admin-tab-btn" data-admintab="konten" type="button">4. Galeri, Kisah &amp; Amplop</button>
+          <button class="admin-tab-btn" data-admintab="rsvp" type="button">5. Moderasi RSVP &amp; CSV</button>
+          <button class="admin-tab-btn" data-admintab="wa" type="button">6. Kirim WA &amp; QR</button>
+          <button class="admin-tab-btn" data-admintab="keamanan" type="button">7. Password</button>
+        </div>
+
+        <!-- TAB 1 -->
+        <div id="admintab-identitas" class="admin-tab-pane">
+          <form id="formAdminIdentitas" class="card-solid">
+            <h3 style="margin:0 0 12px;">Identitas, Cover &amp; Running Text</h3>
+            <div class="grid-2">
+              <div class="form-group"><label class="form-label" for="set_nama_app">Nama Aplikasi</label><input id="set_nama_app" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_tagline">Tagline / Judul Sampul</label><input id="set_tagline" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_monogram_teks">Monogram (Contoh: C &amp; R)</label><input id="set_monogram_teks" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_cover_sapaan">Sapaan Tamu di Cover</label><input id="set_cover_sapaan" class="form-control" type="text"></div>
+            </div>
+            <div class="form-group"><label class="form-label" for="set_cover_pembuka">Kalimat Pembuka Cover</label><textarea id="set_cover_pembuka" class="form-control"></textarea></div>
+            <div class="form-group"><label class="form-label" for="set_pengumuman">Running Text Atas (Kosongkan untuk menyembunyikan)</label><input id="set_pengumuman" class="form-control" type="text"></div>
+            <div class="grid-2">
+              <div class="form-group"><label class="form-label" for="set_ayat_kutipan">Ayat / Kutipan Cinta</label><textarea id="set_ayat_kutipan" class="form-control"></textarea></div>
+              <div class="form-group"><label class="form-label" for="set_ayat_sumber">Sumber Ayat / Kutipan</label><input id="set_ayat_sumber" class="form-control" type="text"></div>
+            </div>
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div>
+                <label class="form-label">Logo Undangan / Favicon</label>
+                <div class="upload-box"><img id="prev_logo_url" class="upload-thumb" src="/icon-192.png" alt="Logo"><input id="file_logo_url" type="file" accept="image/*" class="hidden"><button class="btn btn-outline btn-sm btn-trigger-upload" data-target="logo_url" data-maxpx="400" type="button">Upload Logo</button><button class="btn btn-danger btn-sm btn-reset-media" data-target="logo_url" type="button">Reset</button></div>
+              </div>
+              <div>
+                <label class="form-label">Foto Bulat Cover Sampul (Opsional)</label>
+                <div class="upload-box"><img id="prev_cover_foto_url" class="upload-thumb" src="/icon-192.png" alt="Cover"><input id="file_cover_foto_url" type="file" accept="image/*" class="hidden"><button class="btn btn-outline btn-sm btn-trigger-upload" data-target="cover_foto_url" data-maxpx="800" type="button">Upload Foto Cover</button><button class="btn btn-danger btn-sm btn-reset-media" data-target="cover_foto_url" type="button">Reset</button></div>
+              </div>
+            </div>
+            <h3 style="margin:14px 0 10px;">Profil Mempelai Pria &amp; Wanita</h3>
+            <div class="grid-2">
+              <div class="card-solid" style="margin:0;">
+                <h4 style="margin:0 0 10px;">Mempelai Pria</h4>
+                <div class="upload-box" style="margin-bottom:10px;"><img id="prev_pria_foto_url" class="upload-thumb" src="/icon-192.png" alt="Pria"><input id="file_pria_foto_url" type="file" accept="image/*" class="hidden"><button class="btn btn-outline btn-sm btn-trigger-upload" data-target="pria_foto_url" data-maxpx="800" type="button">Upload Foto</button><button class="btn btn-danger btn-sm btn-reset-media" data-target="pria_foto_url" type="button">Reset</button></div>
+                <div class="form-group"><label class="form-label" for="set_pria_panggilan">Nama Panggilan</label><input id="set_pria_panggilan" class="form-control" type="text"></div>
+                <div class="form-group"><label class="form-label" for="set_pria_nama_lengkap">Nama Lengkap &amp; Gelar</label><input id="set_pria_nama_lengkap" class="form-control" type="text"></div>
+                <div class="form-group"><label class="form-label" for="set_pria_ortu">Nama Orang Tua</label><input id="set_pria_ortu" class="form-control" type="text"></div>
+                <div class="form-group"><label class="form-label" for="set_pria_ig">Instagram</label><input id="set_pria_ig" class="form-control" type="text"></div>
+              </div>
+              <div class="card-solid" style="margin:0;">
+                <h4 style="margin:0 0 10px;">Mempelai Wanita</h4>
+                <div class="upload-box" style="margin-bottom:10px;"><img id="prev_wanita_foto_url" class="upload-thumb" src="/icon-192.png" alt="Wanita"><input id="file_wanita_foto_url" type="file" accept="image/*" class="hidden"><button class="btn btn-outline btn-sm btn-trigger-upload" data-target="wanita_foto_url" data-maxpx="800" type="button">Upload Foto</button><button class="btn btn-danger btn-sm btn-reset-media" data-target="wanita_foto_url" type="button">Reset</button></div>
+                <div class="form-group"><label class="form-label" for="set_wanita_panggilan">Nama Panggilan</label><input id="set_wanita_panggilan" class="form-control" type="text"></div>
+                <div class="form-group"><label class="form-label" for="set_wanita_nama_lengkap">Nama Lengkap &amp; Gelar</label><input id="set_wanita_nama_lengkap" class="form-control" type="text"></div>
+                <div class="form-group"><label class="form-label" for="set_wanita_ortu">Nama Orang Tua</label><input id="set_wanita_ortu" class="form-control" type="text"></div>
+                <div class="form-group"><label class="form-label" for="set_wanita_ig">Instagram</label><input id="set_wanita_ig" class="form-control" type="text"></div>
+              </div>
+            </div>
+            <div style="margin-top:16px;"><button id="btnSaveIdentitas" class="btn btn-primary" type="submit">Simpan Identitas &amp; Mempelai</button></div>
+          </form>
+        </div>
+
+        <!-- TAB 2 -->
+        <div id="admintab-acara" class="admin-tab-pane hidden">
+          <form id="formAdminAcara" class="card-solid">
+            <h3 style="margin:0 0 12px;">Jadwal Hari H &amp; Lokasi Google Maps</h3>
+            <div class="grid-2">
+              <div class="form-group"><label class="form-label" for="set_hari_h_iso">Target Countdown (ISO)</label><input id="set_hari_h_iso" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_tanggal_tampil">Teks Tanggal Tampil</label><input id="set_tanggal_tampil" class="form-control" type="text"></div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <h4 style="margin:8px 0;">Acara 1 (Akad Nikah)</h4>
+                <div class="form-group"><label class="form-label" for="set_akad_judul">Judul</label><input id="set_akad_judul" class="form-control" type="text"></div>
+                <div class="form-group"><label class="form-label" for="set_akad_tanggal">Tanggal</label><input id="set_akad_tanggal" class="form-control" type="date"></div>
+                <div class="form-group"><label class="form-label" for="set_akad_waktu">Waktu</label><input id="set_akad_waktu" class="form-control" type="text"></div>
+                <div class="form-group"><label class="form-label" for="set_akad_tempat">Nama Tempat</label><input id="set_akad_tempat" class="form-control" type="text"></div>
+                <div class="form-group"><label class="form-label" for="set_akad_alamat">Alamat Lengkap</label><textarea id="set_akad_alamat" class="form-control"></textarea></div>
+              </div>
+              <div>
+                <h4 style="margin:8px 0;">Acara 2 (Resepsi)</h4>
+                <div class="form-group"><label class="form-label" for="set_resepsi_judul">Judul</label><input id="set_resepsi_judul" class="form-control" type="text"></div>
+                <div class="form-group"><label class="form-label" for="set_resepsi_tanggal">Tanggal</label><input id="set_resepsi_tanggal" class="form-control" type="date"></div>
+                <div class="form-group"><label class="form-label" for="set_resepsi_waktu">Waktu</label><input id="set_resepsi_waktu" class="form-control" type="text"></div>
+                <div class="form-group"><label class="form-label" for="set_resepsi_tempat">Nama Tempat</label><input id="set_resepsi_tempat" class="form-control" type="text"></div>
+                <div class="form-group"><label class="form-label" for="set_resepsi_alamat">Alamat Lengkap</label><textarea id="set_resepsi_alamat" class="form-control"></textarea></div>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group"><label class="form-label" for="set_lokasi_koordinat">Koordinat Maps (lat, lng)</label><input id="set_lokasi_koordinat" class="form-control" type="text" placeholder="-7.4478, 112.7183"></div>
+              <div class="form-group"><label class="form-label" for="set_lokasi_maps_url">Link Google Maps</label><input id="set_lokasi_maps_url" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_lokasi_maps_embed">Embed iframe (Opsional)</label><input id="set_lokasi_maps_embed" class="form-control" type="text"></div>
+            </div>
+            <h3 style="margin:14px 0 10px;">Dresscode, Live Streaming &amp; Adab Walimah (Kosong = Sembunyi)</h3>
+            <div class="grid-3">
+              <div class="form-group"><label class="form-label" for="set_dresscode_judul">Judul Dresscode</label><input id="set_dresscode_judul" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_dresscode_warna">Warna Hex (pisah koma)</label><input id="set_dresscode_warna" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_dresscode_catatan">Catatan Dresscode</label><input id="set_dresscode_catatan" class="form-control" type="text"></div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group"><label class="form-label" for="set_streaming_judul">Judul Live Streaming</label><input id="set_streaming_judul" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_streaming_url">URL Live Streaming</label><input id="set_streaming_url" class="form-control" type="url" placeholder="https://..."></div>
+              <div class="form-group"><label class="form-label" for="set_streaming_catatan">Catatan Live</label><input id="set_streaming_catatan" class="form-control" type="text"></div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label class="form-label" for="set_adab_judul">Judul Adab Walimah</label><input id="set_adab_judul" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_adab_catatan">Isi Adab / Catatan Keluarga</label><textarea id="set_adab_catatan" class="form-control"></textarea></div>
+            </div>
+            <h3 style="margin:14px 0 10px;">Kontak Keluarga, Info &amp; WhatsApp</h3>
+            <div class="grid-2">
+              <div class="form-group"><label class="form-label" for="set_kontak_keluarga_1_nama">Kontak Keluarga 1</label><input id="set_kontak_keluarga_1_nama" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_kontak_keluarga_1_wa">No WA Keluarga 1</label><input id="set_kontak_keluarga_1_wa" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_kontak_keluarga_2_nama">Kontak Keluarga 2</label><input id="set_kontak_keluarga_2_nama" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_kontak_keluarga_2_wa">No WA Keluarga 2</label><input id="set_kontak_keluarga_2_wa" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_jam_operasional">Ringkasan Waktu Acara</label><input id="set_jam_operasional" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_link_medsos">Medsos Mempelai</label><input id="set_link_medsos" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_wa_admin">No WA Utama (Floating)</label><input id="set_wa_admin" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_wa_support">No WA Support</label><input id="set_wa_support" class="form-control" type="text"></div>
+            </div>
+            <button id="btnSaveAcara" class="btn btn-primary" type="submit">Simpan Acara, Peta &amp; Kontak</button>
+          </form>
+        </div>
+
+        <!-- TAB 3 -->
+        <div id="admintab-tampilan" class="admin-tab-pane hidden">
+          <form id="formAdminTampilan" class="card-solid">
+            <h3 style="margin:0 0 10px;">5 Preset Tema Elegan (Siap Klik)</h3>
+            <div id="themePresetGrid" class="preset-grid">
+              <button class="preset-btn" type="button" data-preset="royal-navy-gold" data-primary="#071A3D" data-accent="#D4AF37" data-mode="dark"><span class="preset-swatches"><i style="background:#071A3D"></i><i style="background:#D4AF37"></i></span><span>Royal Navy Gold</span></button>
+              <button class="preset-btn" type="button" data-preset="emerald-sage-gold" data-primary="#0D2E26" data-accent="#D4AF37" data-mode="dark"><span class="preset-swatches"><i style="background:#0D2E26"></i><i style="background:#D4AF37"></i></span><span>Emerald Sage Gold</span></button>
+              <button class="preset-btn" type="button" data-preset="maroon-classic-gold" data-primary="#4A0E1C" data-accent="#E0B85C" data-mode="dark"><span class="preset-swatches"><i style="background:#4A0E1C"></i><i style="background:#E0B85C"></i></span><span>Maroon Classic Gold</span></button>
+              <button class="preset-btn" type="button" data-preset="champagne-ivory" data-primary="#F7F2E8" data-accent="#B58E3D" data-mode="light"><span class="preset-swatches"><i style="background:#F7F2E8"></i><i style="background:#B58E3D"></i></span><span>Champagne Ivory</span></button>
+              <button class="preset-btn" type="button" data-preset="midnight-plum-gold" data-primary="#23112B" data-accent="#E2B75B" data-mode="dark"><span class="preset-swatches"><i style="background:#23112B"></i><i style="background:#E2B75B"></i></span><span>Midnight Plum Gold</span></button>
+            </div>
+            <div class="grid-3">
+              <div class="form-group"><label class="form-label" for="set_primary_color">Warna Dasar</label><input id="set_primary_color" class="form-control" type="color" value="#071A3D" style="height:44px;padding:4px;"></div>
+              <div class="form-group"><label class="form-label" for="set_accent_color">Warna Aksen Emas</label><input id="set_accent_color" class="form-control" type="color" value="#D4AF37" style="height:44px;padding:4px;"></div>
+              <div class="form-group"><label class="form-label" for="set_theme">Mode Tampilan</label><select id="set_theme" class="form-control"><option value="dark">Mode Gelap (Dark)</option><option value="light">Mode Terang (Light)</option></select></div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group"><label class="form-label" for="set_font_kaligrafi">Font Kaligrafi</label><select id="set_font_kaligrafi" class="form-control"><option value="Great Vibes">Great Vibes (Default)</option><option value="Alex Brush">Alex Brush</option><option value="Dancing Script">Dancing Script</option><option value="Allura">Allura</option><option value="Cormorant Garamond">Cormorant Garamond (Italic)</option></select></div>
+              <div class="form-group"><label class="form-label" for="set_hero_animation">Animasi Hero Looping</label><select id="set_hero_animation" class="form-control"><option value="fade-slide">Fade Slide (Default)</option><option value="wave-loop">Wave Loop (Gelombang Huruf)</option><option value="zoom-pulse">Zoom Pulse</option><option value="spectrum-flow">Spectrum Flow</option><option value="none">Tanpa Animasi (None)</option></select></div>
+              <div class="form-group"><label class="form-label" for="set_cover_sparkle">Efek Kilau Emas Cover</label><select id="set_cover_sparkle" class="form-control"><option value="true">Aktif (ON)</option><option value="false">Nonaktif (OFF)</option></select></div>
+            </div>
+            <h3 style="margin:14px 0 10px;">Musik Latar Undangan</h3>
+            <div class="grid-3">
+              <div class="form-group"><label class="form-label" for="set_musik_aktif">Status Musik</label><select id="set_musik_aktif" class="form-control"><option value="true">Aktif</option><option value="false">Nonaktif</option></select></div>
+              <div class="form-group"><label class="form-label" for="set_musik_sumber">Sumber Musik</label><select id="set_musik_sumber" class="form-control"><option value="preset">Preset Bawaan</option><option value="upload">Upload MP3 Drive (Maks 4 MB)</option><option value="url">Link MP3 Eksternal</option></select></div>
+              <div class="form-group"><label class="form-label" for="set_musik_preset">Pilihan Preset Lagu</label><select id="set_musik_preset" class="form-control"><option value="romantic-piano">Romantic Wedding Piano</option><option value="soft-strings">Soft Royal Strings</option><option value="acoustic-love">Warm Acoustic Serenade</option></select></div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label class="form-label" for="set_musik_judul">Judul Lagu</label><input id="set_musik_judul" class="form-control" type="text"></div>
+              <div class="form-group"><label class="form-label" for="set_musik_url">Link MP3 Eksternal / Hasil Upload</label><input id="set_musik_url" class="form-control" type="text"></div>
+            </div>
+            <div class="upload-box" style="margin-bottom:16px;">
+              <input id="file_musik_mp3" type="file" accept="audio/mpeg,audio/mp3,audio/*" class="hidden">
+              <button id="btnUploadAudio" class="btn btn-outline btn-sm" type="button">Upload MP3 ke Drive (Maks 4 MB)</button>
+              <span id="audioUploadStatus" class="section-sub">Otomatis fallback ke preset bila file custom gagal diputar.</span>
+            </div>
+            <button id="btnSaveTampilan" class="btn btn-primary" type="submit">Simpan Tema, Font &amp; Musik</button>
+          </form>
+        </div>
+
+        <!-- TAB 4 -->
+        <div id="admintab-konten" class="admin-tab-pane hidden">
+          <div class="card-solid">
+            <h3 style="margin:0 0 8px;">Galeri Prewedding (Maks 12 Foto, Auto-Kompres 1200px)</h3>
+            <form id="formAddGaleri" class="grid-3" style="align-items:end;margin-bottom:14px;">
+              <div class="form-group" style="margin:0;"><label class="form-label" for="galJudul">Caption Foto</label><input id="galJudul" class="form-control" type="text" placeholder="Momen Prewedding"></div>
+              <div class="form-group" style="margin:0;"><label class="form-label" for="galFile">Pilih Foto</label><input id="galFile" class="form-control" type="file" accept="image/*" required></div>
+              <button id="btnUploadGaleri" class="btn btn-primary" type="submit">Upload &amp; Tambah Galeri</button>
+            </form>
+            <div id="adminGaleriList" class="grid-3"></div>
+          </div>
+
+          <div class="card-solid">
+            <h3 style="margin:0 0 10px;">Kisah Cinta (Love Story Timeline)</h3>
+            <form id="formSaveStory" style="margin-bottom:14px;">
+              <input id="storyId" type="hidden"><input id="storyFotoUrl" type="hidden">
+              <div class="grid-3">
+                <div class="form-group"><label class="form-label" for="storyTahun">Tahun</label><input id="storyTahun" class="form-control" type="text" placeholder="2024" required></div>
+                <div class="form-group"><label class="form-label" for="storyJudul">Judul Momen</label><input id="storyJudul" class="form-control" type="text" placeholder="Lamaran" required></div>
+                <div class="form-group"><label class="form-label" for="storyUrutan">Urutan</label><input id="storyUrutan" class="form-control" type="number" min="1" value="1"></div>
+              </div>
+              <div class="form-group"><label class="form-label" for="storyCerita">Cerita Singkat</label><textarea id="storyCerita" class="form-control" required></textarea></div>
+              <div class="upload-box" style="margin-bottom:12px;">
+                <input id="storyFotoFile" type="file" accept="image/*" class="hidden">
+                <button id="btnUploadStoryFoto" class="btn btn-outline btn-sm" type="button">Upload Foto Momen (Opsional)</button>
+                <span id="storyFotoStatus" class="section-sub">Opsional, kosongkan jika hanya teks.</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="btnSubmitStory" class="btn btn-primary btn-sm" type="submit">Simpan Momen Kisah</button>
+                <button id="btnResetStoryForm" class="btn btn-outline btn-sm" type="button">Batal / Baru</button>
+              </div>
+            </form>
+            <div id="adminStoryList"></div>
+          </div>
+
+          <div class="card-solid">
+            <h3 style="margin:0 0 10px;">Amplop Digital, QRIS &amp; Alamat Kado</h3>
+            <form id="formAdminAmplopSettings" style="margin-bottom:16px;">
+              <div class="grid-2">
+                <div class="form-group"><label class="form-label" for="set_amplop_aktif">Tampilkan Amplop Digital</label><select id="set_amplop_aktif" class="form-control"><option value="true">Aktif</option><option value="false">Nonaktif</option></select></div>
+                <div class="form-group"><label class="form-label" for="set_kado_nama_penerima">Nama Penerima Kado</label><input id="set_kado_nama_penerima" class="form-control" type="text"></div>
+              </div>
+              <div class="form-group"><label class="form-label" for="set_amplop_catatan">Catatan Amplop</label><textarea id="set_amplop_catatan" class="form-control"></textarea></div>
+              <div class="grid-2">
+                <div class="form-group"><label class="form-label" for="set_kado_alamat">Alamat Kirim Kado</label><textarea id="set_kado_alamat" class="form-control"></textarea></div>
+                <div class="form-group"><label class="form-label" for="set_kado_no_hp">No HP Penerima</label><input id="set_kado_no_hp" class="form-control" type="text"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Gambar QRIS (Upload Langsung Tanpa URL Manual)</label>
+                <div class="upload-box"><img id="prev_qris_url" class="upload-thumb" src="/icon-192.png" alt="QRIS"><input id="file_qris_url" type="file" accept="image/*" class="hidden"><button class="btn btn-outline btn-sm btn-trigger-upload" data-target="qris_url" data-maxpx="800" type="button">Upload Gambar QRIS</button><button class="btn btn-danger btn-sm btn-reset-media" data-target="qris_url" type="button">Hapus QRIS</button></div>
+              </div>
+              <button id="btnSaveAmplopSettings" class="btn btn-primary btn-sm" type="submit">Simpan Pengaturan Amplop &amp; QRIS</button>
+            </form>
+
+            <h4 style="margin:12px 0 8px;">Daftar Rekening Bank / E-Wallet</h4>
+            <form id="formSaveRekening" class="grid-4" style="align-items:end;margin-bottom:12px;">
+              <input id="rekId" type="hidden">
+              <div class="form-group" style="margin:0;"><label class="form-label" for="rekBank">Bank / E-Wallet</label><input id="rekBank" class="form-control" type="text" placeholder="Bank BCA" required></div>
+              <div class="form-group" style="margin:0;"><label class="form-label" for="rekNomor">No Rekening</label><input id="rekNomor" class="form-control" type="text" placeholder="1234567890" required></div>
+              <div class="form-group" style="margin:0;"><label class="form-label" for="rekNama">Atas Nama</label><input id="rekNama" class="form-control" type="text" placeholder="Rangga Pratama" required></div>
+              <button id="btnSubmitRekening" class="btn btn-primary" type="submit">Tambah Rekening</button>
+            </form>
+            <div id="adminRekeningList"></div>
+          </div>
+        </div>
+
+        <!-- TAB 5 -->
+        <div id="admintab-rsvp" class="admin-tab-pane hidden">
+          <div class="card-solid">
+            <div class="section-head">
+              <div><h3 class="section-title">Moderasi RSVP &amp; Buku Tamu</h3><p id="adminRsvpSummary" class="section-sub"></p></div>
+              <button id="btnExportRsvpCsv" class="btn btn-primary btn-sm" type="button">Export CSV Rekap RSVP</button>
+            </div>
+            <div class="grid-2" style="margin-bottom:12px;">
+              <select id="adminRsvpFilter" class="form-control"><option value="Semua">Filter Status: Semua</option><option value="Hadir">Hadir</option><option value="Ragu">Ragu</option><option value="Tidak Hadir">Tidak Hadir</option></select>
+              <input id="adminRsvpSearch" class="form-control" type="search" placeholder="Cari nama tamu atau ucapan...">
+            </div>
+            <div class="table-scroll-wrap">
+              <table class="data-table">
+                <thead><tr><th>Nama Tamu</th><th>Status</th><th>Pax</th><th>Ucapan</th><th>Waktu</th><th>Aksi</th></tr></thead>
+                <tbody id="adminRsvpTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 6 -->
+        <div id="admintab-wa" class="admin-tab-pane hidden">
+          <div class="grid-2">
+            <div class="card-solid">
+              <h3 style="margin:0 0 8px;">Generator Link Undangan WA</h3>
+              <div class="form-group"><label class="form-label" for="waTemplateInput">Template WA ({nama_tamu}, {tanggal_acara}, {link_undangan})</label><textarea id="waTemplateInput" class="form-control" style="min-height:110px;"></textarea></div>
+              <button id="btnSaveWaTemplate" class="btn btn-outline btn-sm" type="button" style="margin-bottom:14px;">Simpan Template WA</button>
+              <div class="form-group">
+                <label class="form-label" for="waSingleName">Mode Satuan</label>
+                <div class="grid-2" style="gap:8px;"><input id="waSingleName" class="form-control" type="text" placeholder="Nama Tamu"><input id="waSinglePhone" class="form-control" type="text" placeholder="No WA Opsional (0812...)"></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                <button id="btnGenWaSingle" class="btn btn-primary btn-sm" type="button">Kirim WA 1 Klik</button>
+                <button id="btnCopyWaSingleLink" class="btn btn-outline btn-sm" type="button">Salin Link Personal</button>
+              </div>
+              <div class="form-group"><label class="form-label" for="waBulkNames">Mode Broadcast Massal (1 Nama per Baris, opsional: Nama | 0812...)</label><textarea id="waBulkNames" class="form-control" placeholder="Bpk. Hendra&#10;Ibu Rina | 08123456789"></textarea></div>
+              <button id="btnGenWaBulk" class="btn btn-primary btn-sm" type="button">Buat Daftar Tombol Kirim WA</button>
+            </div>
+            <div class="card-solid qr-card-wrap">
+              <h3 style="margin:0;">Kartu QR Code Undangan</h3>
+              <p class="section-sub" style="margin:0;">Scan langsung membuka undangan tanpa Onboarding.</p>
+              <canvas id="adminQrCanvas" class="qr-preview-canvas" width="540" height="680"></canvas>
+              <button id="btnDownloadAdminQr" class="btn btn-primary btn-sm" type="button">Unduh Kartu QR PNG</button>
+            </div>
+          </div>
+          <div id="waBulkResultsCard" class="card-solid hidden">
+            <h3 style="margin:0 0 10px;">Daftar Link Siap Kirim (<span id="waBulkCount">0</span> Tamu)</h3>
+            <div id="waBulkResultsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </div>
+
+        <!-- TAB 7 -->
+        <div id="admintab-keamanan" class="admin-tab-pane hidden">
+          <form id="formChangePassword" class="card-solid" style="max-width:480px;">
+            <h3 style="margin:0 0 8px;">Ubah Password Admin</h3>
+            <p class="section-sub" style="margin-bottom:14px;">Password default awal <strong>123456</strong>. Segera ganti demi keamanan data tamu Anda.</p>
+            <div class="form-group"><label class="form-label" for="oldPassInput">Password Lama</label><div class="pass-wrap"><input id="oldPassInput" class="form-control" type="password" required><button class="btn-eye" type="button" data-eye="oldPassInput" aria-label="Tampilkan">👁</button></div></div>
+            <div class="form-group"><label class="form-label" for="newPassInput">Password Baru (Min 6 Karakter)</label><div class="pass-wrap"><input id="newPassInput" class="form-control" type="password" minlength="6" required><button class="btn-eye" type="button" data-eye="newPassInput" aria-label="Tampilkan">👁</button></div></div>
+            <div class="form-group"><label class="form-label" for="confirmPassInput">Ulangi Password Baru</label><div class="pass-wrap"><input id="confirmPassInput" class="form-control" type="password" minlength="6" required><button class="btn-eye" type="button" data-eye="confirmPassInput" aria-label="Tampilkan">👁</button></div></div>
+            <button id="btnChangePassword" class="btn btn-primary" type="submit">Simpan Password Baru</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Nav HP (Info di posisi PALING KANAN) -->
+    <nav id="bottomNav" class="bottom-nav" aria-label="Navigasi Mobile">
+      <button class="bnav-item active" data-view="beranda" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Undangan</span></button>
+      <button class="bnav-item" data-view="acara" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Acara</span></button>
+      <button class="bnav-item" data-view="galeri" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Galeri</span></button>
+      <button class="bnav-item" data-view="rsvp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>RSVP</span></button>
+      <button class="bnav-item" data-view="amplop" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Amplop</span></button>
+      <button class="bnav-item" data-view="info" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>Info</span></button>
+    </nav>
+
+    <div class="floating-stack">
+      <button id="btnFloatingMusic" class="btn-float-music hidden" type="button" title="Putar / Jeda Musik" aria-label="Musik Latar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </button>
+      <a id="btnFloatingWa" class="btn-float-wa" href="https://wa.me/6285113148357" target="_blank" rel="noopener" aria-label="WhatsApp">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.87 11.87 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.88 9.88 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.45-4.44 9.89-9.88 9.89zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.88 1.21 3.08.15.2 2.09 3.2 5.07 4.48.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>
+        <span class="wa-text">Hubungi Kami</span>
+      </a>
+    </div>
+  </div>
+
+  <audio id="bgAudio" loop preload="none"></audio>
+
+  <!-- ==================== 5. MODALS CUSTOM & TOAST ==================== -->
+  <div id="modalLoginAdmin" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head"><h3 id="loginModalTitle" class="modal-title">Login Admin Mempelai</h3><button class="icon-btn btn-close-modal" data-close="modalLoginAdmin" type="button">&times;</button></div>
+      <form id="formLoginAdmin">
+        <div class="form-group"><label class="form-label" for="loginUsername">Username</label><input id="loginUsername" class="form-control" type="text" value="admin" required></div>
+        <div class="form-group"><label class="form-label" for="loginPassword">Password</label><div class="pass-wrap"><input id="loginPassword" class="form-control" type="password" placeholder="Masukkan password admin" required><button class="btn-eye" type="button" data-eye="loginPassword" aria-label="Tampilkan">👁</button></div></div>
+        <div id="loginErrorBox" class="ob-error hidden" style="margin-bottom:12px;"></div>
+        <button id="btnSubmitLogin" class="btn btn-primary btn-full" type="submit">Masuk Panel Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalOwnerKey" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ownerKeyTitle">
+    <div class="modal-dialog">
+      <div class="modal-head"><h3 id="ownerKeyTitle" class="modal-title">Kunci Owner — Koneksi Backend</h3><button class="icon-btn btn-close-modal" data-close="modalOwnerKey" type="button">&times;</button></div>
+      <p class="section-sub" style="margin-bottom:10px;">Ganti URL <code>/exec</code> atau ID Deployment (<code>AKfycb...</code>) milik klien lain, atau reset ke Onboarding.</p>
+      <div class="form-group"><label class="form-label">Backend Aktif Saat Ini</label><input id="ownerCurrentApi" class="form-control" type="text" readonly></div>
+      <form id="formOwnerSwitchApi">
+        <div class="form-group"><label class="form-label" for="ownerNewApiInput">URL /exec atau ID Deployment Baru</label><input id="ownerNewApiInput" class="form-control" type="text" placeholder="Tempel URL /exec atau AKfycb..." required></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnOwnerSaveApi" class="btn btn-primary btn-sm" type="submit">Uji &amp; Hubungkan</button>
+          <button id="btnOwnerResetApi" class="btn btn-danger btn-sm" type="button">Putus &amp; Ke Onboarding</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalLightbox" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Pratinjau Foto">
+    <div class="lightbox-content">
+      <img id="lightboxImg" src="" alt="Foto Prewedding">
+      <p id="lightboxCaption" style="margin:0;color:#FFF;font-weight:700;text-align:center;"></p>
+      <div style="display:flex;gap:10px;">
+        <button id="btnLbPrev" class="btn btn-outline btn-sm" type="button">&larr; Sebelumnya</button>
+        <button id="btnLbClose" class="btn btn-primary btn-sm" type="button">Tutup</button>
+        <button id="btnLbNext" class="btn btn-outline btn-sm" type="button">Berikutnya &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalConfirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-dialog" style="max-width:380px;">
+      <h3 id="confirmTitle" class="modal-title" style="margin-bottom:8px;">Konfirmasi</h3>
+      <p id="confirmMessage" class="section-sub" style="margin-bottom:16px;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="btnConfirmCancel" class="btn btn-outline btn-sm" type="button">Batal</button>
+        <button id="btnConfirmOk" class="btn btn-danger btn-sm" type="button">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app-core.js" defer></script>
+  <script src="/app-public.js" defer></script>
+  <script src="/app-admin.js" defer></script>
+</body>
+</html>

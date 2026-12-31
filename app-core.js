@@ -212,7 +212,7 @@
       const btnInfo = WDD.$('btnInfoAdminAccess');
       const badge = WDD.$('adminUserBadge');
       if (btnHeader) btnHeader.classList.toggle('hidden', !loggedIn);
-      if (btnInfo) btnInfo.textContent = loggedIn ? 'Buka Panel Admin Mempelai' : 'Login Admin Mempelai';
+      if (btnInfo) btnInfo.textContent = loggedIn ? 'Panel Admin' : 'Login Admin';
       if (badge && WDD.state.adminUser) {
         badge.textContent = `Login aktif sebagai ${WDD.state.adminUser.username} (${WDD.state.adminUser.role || 'owner'})`;
       }
@@ -268,18 +268,22 @@
         root.style.setProperty('--primary-deep', WDD.shadeHex(primary, -42));
         root.style.setProperty('--surface', WDD.shadeHex(primary, 16));
         root.style.setProperty('--surface-elevated', WDD.shadeHex(primary, 32));
-        root.style.setProperty('--surface-glass', `rgba(${pRgb.r}, ${pRgb.g}, ${pRgb.b}, 0.80)`);
+        root.style.setProperty('--surface-glass', `rgba(${pRgb.r}, ${pRgb.g}, ${pRgb.b}, 0.82)`);
+        root.style.setProperty('--cta-bg', accent);
+        root.style.setProperty('--cta-text', WDD.getContrastColor(accent));
       } else {
-        root.style.setProperty('--primary-deep', '#F6F3EC');
-        root.style.setProperty('--surface', '#FFFFFF');
-        root.style.setProperty('--surface-elevated', '#FAF7F0');
-        root.style.setProperty('--surface-glass', 'rgba(255, 255, 255, 0.86)');
+        root.style.setProperty('--primary-deep', '#F7F2E8');
+        root.style.setProperty('--surface', '#F3ECDD');
+        root.style.setProperty('--surface-elevated', '#EDE5D5');
+        root.style.setProperty('--surface-glass', 'rgba(247, 242, 232, 0.90)');
+        root.style.setProperty('--cta-bg', primary);
+        root.style.setProperty('--cta-text', WDD.getContrastColor(primary));
       }
 
       const fontStack = fontName === 'Cormorant Garamond' ? "'Cormorant Garamond', Georgia, serif" : `'${fontName}', cursive`;
       root.style.setProperty('--font-calligraphy', fontStack);
       const isItalic = fontName === 'Cormorant Garamond';
-      ['coverCoupleNames', 'heroCoupleTitle', 'coverMonogram', 'priaPanggilan', 'wanitaPanggilan'].forEach((id) => {
+      ['coverGroomName', 'coverBrideName', 'heroCoupleTitle', 'coverMonogram', 'priaPanggilan', 'wanitaPanggilan'].forEach((id) => {
         const el = WDD.$(id);
         if (el) el.style.fontStyle = isItalic ? 'italic' : 'normal';
       });
@@ -555,6 +559,7 @@
       const views = ['beranda', 'acara', 'galeri', 'rsvp', 'amplop', 'info', 'admin'];
       const target = views.includes(viewName) ? viewName : 'beranda';
       WDD.state.currentView = target;
+      document.body.classList.toggle('admin-mode', target === 'admin');
       views.forEach((v) => { const el = WDD.$(`view-${v}`); if (el) el.classList.toggle('hidden', v !== target); });
       document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === target));
       if (target === 'info') WDD.renderQrCard('infoQrCanvas');

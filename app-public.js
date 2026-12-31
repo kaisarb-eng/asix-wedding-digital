@@ -200,39 +200,53 @@
       document.title = `${coupleStr} — ${appName}`;
       WDD.$('headerTitle').textContent = appName;
       WDD.$('headerSubtitle').textContent = tagline;
-      WDD.$('sidebarTitle').textContent = coupleStr;
-      WDD.$('sidebarSubtitle').textContent = appName;
       WDD.$('headerLogo').src = logo;
-      WDD.$('sidebarLogo').src = logo;
+      if (WDD.$('adminSidebarMono')) WDD.$('adminSidebarMono').textContent = s.monogram_teks || 'C&R';
+      if (WDD.$('sidebarCoupleName')) WDD.$('sidebarCoupleName').textContent = coupleStr;
+      if (WDD.$('sidebarCoupleDate')) WDD.$('sidebarCoupleDate').textContent = s.tanggal_tampil || '';
 
       // Floating WA
       const waNum = WDD.formatWaNumber(s.wa_admin || s.wa_support || '0851-1314-8357');
       const waMsg = encodeURIComponent(`Halo, saya ingin bertanya mengenai undangan pernikahan ${coupleStr}.`);
       WDD.$('btnFloatingWa').href = `https://wa.me/${waNum}?text=${waMsg}`;
 
-      // Cover Sampul Personal
+      // Cover Sampul Personal (Persis Stitch Royal Navy & Gold Botanical)
       WDD.$('coverMonogram').textContent = s.monogram_teks || `${(s.wanita_panggilan || 'C')[0]} & ${(s.pria_panggilan || 'R')[0]}`;
       WDD.$('coverTagline').textContent = tagline;
-      WDD.$('coverCoupleNames').textContent = coupleStr;
+      WDD.$('coverGroomName').textContent = (s.pria_nama_lengkap || s.pria_panggilan || 'Rangga Pratama').split(',')[0].trim();
+      WDD.$('coverBrideName').textContent = (s.wanita_nama_lengkap || s.wanita_panggilan || 'Cinta Kirana').split(',')[0].trim();
       WDD.$('coverPembuka').textContent = s.cover_pembuka || '';
       WDD.$('coverSapaan').textContent = s.cover_sapaan || 'Kepada Yth. Bapak/Ibu/Saudara/i';
       WDD.$('coverGuestName').textContent = WDD.state.guestName || 'Tamu Undangan';
 
       const coverPhotoWrap = WDD.$('coverPhotoWrap');
       const coverPhotoImg = WDD.$('coverPhotoImg');
+      const heroPhotoFrame = WDD.$('heroPhotoFrame');
+      const heroPhotoImg = WDD.$('heroPhotoImg');
+      const heroSrc = s.cover_foto_url || (WDD.state.data.galeri && WDD.state.data.galeri[0] ? WDD.state.data.galeri[0].foto_url : '');
       if (s.cover_foto_url) {
         coverPhotoImg.src = s.cover_foto_url;
         coverPhotoWrap.classList.remove('hidden');
       } else {
         coverPhotoWrap.classList.add('hidden');
       }
+      if (heroPhotoFrame && heroPhotoImg) {
+        if (heroSrc) { heroPhotoImg.src = heroSrc; heroPhotoFrame.classList.remove('hidden'); }
+        else heroPhotoFrame.classList.add('hidden');
+      }
 
       const ed = parseEditorialDate(s.hari_h_iso, s.akad_tanggal);
       WDD.$('coverDayName').textContent = ed.dayName;
       WDD.$('coverDateNum').textContent = ed.dateNum;
-      WDD.$('coverMonthName').textContent = ed.monthName;
+      WDD.$('coverMonthName').textContent = `${ed.monthName}.`;
       WDD.$('coverYearNum').textContent = ed.yearNum;
       WDD.$('coverTimeText').textContent = (s.akad_waktu || '08:00 WIB').split('-')[0].trim();
+      WDD.$('coverVenueLine').textContent = s.resepsi_tempat ? `@${s.resepsi_tempat}` : (s.akad_tempat ? `@${s.akad_tempat}` : '');
+
+      const famLines = [];
+      if (s.kontak_keluarga_1_nama || s.kontak_keluarga_1_wa) famLines.push(`${WDD.escapeHtml(s.kontak_keluarga_1_nama || 'Keluarga 1')}: ${WDD.escapeHtml(s.kontak_keluarga_1_wa || '')}`);
+      if (s.kontak_keluarga_2_nama || s.kontak_keluarga_2_wa) famLines.push(`${WDD.escapeHtml(s.kontak_keluarga_2_nama || 'Keluarga 2')}: ${WDD.escapeHtml(s.kontak_keluarga_2_wa || '')}`);
+      WDD.$('coverRsvpFamily').innerHTML = famLines.length ? `<strong>RSVP KELUARGA</strong>${famLines.join('<br>')}` : '';
 
       const sparkles = WDD.$('coverSparkles');
       if (sparkles) sparkles.classList.toggle('sparkle-off', String(s.cover_sparkle || 'true') === 'false');
@@ -291,7 +305,7 @@
         WDD.$('dresscodeJudul').textContent = s.dresscode_judul || 'Dresscode';
         WDD.$('dresscodeCatatan').textContent = dcNotes;
         WDD.$('dresscodeSwatches').innerHTML = dcColors.map((hex) => `
-          <span class="swatch-chip"><i class="swatch-dot" style="background:${WDD.escapeHtml(hex)}"></i>${WDD.escapeHtml(hex)}</span>
+          <span class="swatch-dot-only" title="${WDD.escapeHtml(hex)}" style="background:${WDD.escapeHtml(hex)}"></span>
         `).join('');
         dcBlock.classList.remove('hidden');
       } else {
@@ -492,11 +506,12 @@
 
       const rekWrap = WDD.$('rekeningList');
       rekWrap.innerHTML = rekening.map((r) => `
-        <div class="card-solid">
-          <span class="badge badge-hadir" style="margin-bottom:8px;">${WDD.escapeHtml(r.bank_nama)}</span>
-          <p style="margin:0 0 4px;font-size:1.2rem;font-weight:800;letter-spacing:0.04em;">${WDD.escapeHtml(r.no_rekening)}</p>
-          <p class="section-sub" style="margin-bottom:12px;">a.n. ${WDD.escapeHtml(r.atas_nama)}</p>
-          <button class="btn btn-outline btn-sm btn-copy-rek" data-rek="${WDD.escapeHtml(r.no_rekening)}" data-bank="${WDD.escapeHtml(r.bank_nama)}" type="button">Salin No. Rekening</button>
+        <div class="rek-row-card">
+          <div>
+            <div class="tabular-nums" style="font-weight:700;font-size:0.95rem;">${WDD.escapeHtml(r.bank_nama)} • ${WDD.escapeHtml(r.no_rekening)}</div>
+            <div class="section-sub" style="font-size:0.78rem;">a.n. ${WDD.escapeHtml(r.atas_nama)}</div>
+          </div>
+          <button class="btn btn-primary btn-sm btn-copy-rek" data-rek="${WDD.escapeHtml(r.no_rekening)}" data-bank="${WDD.escapeHtml(r.bank_nama)}" type="button">Salin</button>
         </div>
       `).join('');
 

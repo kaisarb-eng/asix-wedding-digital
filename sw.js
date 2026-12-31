@@ -1,8 +1,8 @@
 /**
- * ASIX WEDDING DIGITAL (ASX-WDD) — Service Worker Network-First
+ * ASIX WEDDING DIGITAL (ASX-WDD) — Service Worker Network-First (v1.1.0 Stitch UI)
  * Bypass total untuk script.google.com & googleusercontent.com agar data real-time.
  */
-const WDD_CACHE_NAME = 'asix-wdd-static-v1.0.0';
+const WDD_CACHE_NAME = 'asix-wdd-static-v1.1.0';
 const WDD_CORE_ASSETS = [
   '/', '/index.html', '/styles.css', '/manifest.json',
   '/app-core.js', '/app-public.js', '/app-admin.js'

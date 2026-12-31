@@ -90,14 +90,14 @@
         WDD.toast('Berhasil keluar dari Panel Admin.', 'info');
       });
 
-      // Sub-Tabs Admin
-      document.querySelectorAll('#adminTabs .admin-tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const tab = btn.dataset.admintab;
-          document.querySelectorAll('#adminTabs .admin-tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
-          document.querySelectorAll('.admin-tab-pane').forEach((p) => p.classList.toggle('hidden', p.id !== `admintab-${tab}`));
-          if (tab === 'wa') WDD.renderQrCard('adminQrCanvas');
-        });
+      // Sub-Tabs Admin (Sinkron Desktop Sidebar + Mobile Tabs)
+      const activateAdminTab = (tab) => {
+        document.querySelectorAll('[data-admintab]').forEach((b) => b.classList.toggle('active', b.dataset.admintab === tab));
+        document.querySelectorAll('.admin-tab-pane').forEach((p) => p.classList.toggle('hidden', p.id !== `admintab-${tab}`));
+        if (tab === 'wa') WDD.renderQrCard('adminQrCanvas');
+      };
+      document.querySelectorAll('[data-admintab]').forEach((btn) => {
+        btn.addEventListener('click', () => activateAdminTab(btn.dataset.admintab));
       });
 
       AdminModule.bindSettingsForms();
@@ -451,6 +451,21 @@
       activePresetSlug = s.theme_preset || 'royal-navy-gold';
       document.querySelectorAll('#themePresetGrid .preset-btn').forEach((b) => b.classList.toggle('active', b.dataset.preset === activePresetSlug));
       WDD.$('waTemplateInput').value = s.template_wa_undangan || '';
+      const stats = WDD.state.data.rsvpStats || {};
+      const presetLabels = {
+        'royal-navy-gold': 'Royal Navy & Gold',
+        'emerald-sage-gold': 'Emerald Sage Gold',
+        'maroon-classic-gold': 'Maroon Classic Gold',
+        'champagne-ivory': 'Champagne Ivory',
+        'midnight-plum-gold': 'Midnight Plum Gold'
+      };
+      if (WDD.$('kpiHadirCount')) WDD.$('kpiHadirCount').textContent = `${stats.totalHadir || 0} Tamu`;
+      if (WDD.$('kpiHadirPax')) WDD.$('kpiHadirPax').textContent = `Total ${stats.totalPaxHadir || 0} Pax terkonfirmasi`;
+      if (WDD.$('kpiUcapanCount')) WDD.$('kpiUcapanCount').textContent = `${(WDD.state.data.rsvp || []).length} Pesan`;
+      if (WDD.$('kpiThemeName')) WDD.$('kpiThemeName').textContent = presetLabels[activePresetSlug] || 'Custom Tema';
+      if (WDD.$('kpiFontAnim')) WDD.$('kpiFontAnim').textContent = `${s.font_kaligrafi || 'Great Vibes'} • ${s.hero_animation || 'fade-slide'}`;
+      if (WDD.$('kpiMusicTitle')) WDD.$('kpiMusicTitle').textContent = s.musik_judul || 'Preset Romantis';
+
       WDD.updateAdminAuthUI();
       AdminModule.renderAdminLists();
       AdminModule.renderAdminRsvpTable();

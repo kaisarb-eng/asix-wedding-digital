@@ -31,7 +31,8 @@
   const SETTING_FIELDS_TAMPILAN = [
     'theme_preset', 'theme', 'primary_color', 'accent_color',
     'font_kaligrafi', 'hero_animation', 'cover_sparkle',
-    'musik_aktif', 'musik_judul', 'musik_url'
+    'musik_aktif', 'musik_sumber', 'musik_judul', 'musik_url',
+    'cloudinary_cloud_name', 'cloudinary_upload_preset'
   ];
 
   const SETTING_FIELDS_AMPLOP_META = [
@@ -116,12 +117,25 @@
     if (img) img.src = url || '/icon-192.png';
   }
 
+  function syncMusicSourcePanels() {
+    const srcSel = document.getElementById('set_musik_sumber');
+    const mode = srcSel ? (srcSel.value || 'cloudinary') : 'cloudinary';
+    document.getElementById('musicCloudinaryBox')?.classList.toggle('is-hidden', mode !== 'cloudinary');
+    document.getElementById('musicLocalBox')?.classList.toggle('is-hidden', mode !== 'local');
+  }
+
   function updateAudioPreview(url) {
     const player = document.getElementById('adminAudioPreview');
+    const warnBox = document.getElementById('driveMusicWarnBox');
+    const isBlocked = window.AsixCore && window.AsixCore.isBlockedDriveAudioUrl(url);
+    if (warnBox) warnBox.classList.toggle('is-hidden', !isBlocked);
     if (!player) return;
     const clean = String(url || '').trim();
-    if (clean) {
-      player.src = clean;
+    if (clean && !isBlocked) {
+      if (player.getAttribute('src') !== clean) {
+        player.src = clean;
+        player.load();
+      }
       player.classList.remove('is-hidden');
     } else {
       player.pause();
@@ -167,6 +181,9 @@
     updateMediaPreview('wanita_foto_url', s.wanita_foto_url);
     updateMediaPreview('pria_foto_url', s.pria_foto_url);
     updateMediaPreview('qris_url', s.qris_url);
+    const srcEl = document.getElementById('set_musik_sumber');
+    if (srcEl && !['cloudinary', 'local', 'url'].includes(srcEl.value)) srcEl.value = 'cloudinary';
+    syncMusicSourcePanels();
     updateAudioPreview(s.musik_url);
 
     if (typeof window.renderAdminToolsLists === 'function') window.renderAdminToolsLists();
@@ -305,7 +322,7 @@
     document.getElementById('formAdminTampilan')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const obj = collectSettingInputs(SETTING_FIELDS_TAMPILAN);
-      obj.musik_sumber = 'custom';
+      if (!obj.musik_sumber) obj.musik_sumber = 'cloudinary';
       localStorage.removeItem(STORAGE_KEYS.THEME_OVERRIDE);
       saveSettingsGroup(obj, document.getElementById('btnSaveTampilan'), 'Tema, animasi & musik MP3 disimpan!');
     });
@@ -340,32 +357,84 @@
       await saveSettingsGroup({ [key]: '' }, null, 'Media direset ke default.');
     });
 
-    // 6. Direct MP3 Audio Upload to Drive (Pure MP3, max 4MB)
-    document.getElementById('file_musik_mp3')?.addEventListener('change', (e) => {
+    // 6. Music Source Switcher, Local Slot Picker & Direct MP3 Upload to Cloudinary (Max 10MB)
+    document.getElementById('set_musik_sumber')?.addEventListener('change', syncMusicSourcePanels);
+
+    document.getElementById('musicLocalPreset')?.addEventListener('change', (e) => {
+      const slot = e.target.value;
+      if (!slot) return;
+      const urlInp = document.getElementById('set_musik_url');
+      if (urlInp) urlInp.value = slot;
+      const titleInp = document.getElementById('set_musik_judul');
+      if (titleInp && !titleInp.value.trim()) {
+        titleInp.value = slot.replace(/^\//, '').replace(/\.mp3$/i, '').replace(/[-_]+/g, ' ');
+      }
+      updateAudioPreview(slot);
+      showToast('Slot file lokal dipilih. Klik Simpan Tema & Musik untuk menerapkan.', 'info');
+    });
+
+    document.getElementById('file_musik_cloudinary')?.addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      if (file.size > 4 * 1024 * 1024) {
-        e.target.value = '';
-        return showToast('Ukuran file MP3 melebihi batas maksimal 4 MB.', 'error');
-      }
-      showToast('Mengunggah file MP3 ke Google Drive...', 'info');
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const upRes = await AsixAdapter.uploadAudio(reader.result, file.type || 'audio/mpeg', file.name);
-          if (handleUnauthorized(upRes)) return;
-          if (!upRes || !upRes.ok || !upRes.url) throw new Error(upRes?.error || 'Upload audio gagal.');
-          const urlInp = document.getElementById('set_musik_url');
-          if (urlInp) urlInp.value = upRes.url;
-          updateAudioPreview(upRes.url);
-          await saveSettingsGroup({ musik_url: upRes.url, musik_aktif: 'true', musik_sumber: 'custom' }, null, 'File MP3 berhasil diunggah & diaktifkan!');
-        } catch (err) {
-          showToast(err.message || 'Gagal mengunggah MP3.', 'error');
-        } finally {
-          e.target.value = '';
-        }
+      const statusEl = document.getElementById('cloudinaryUploadStatus');
+      const progWrap = document.getElementById('cloudinaryProgressWrap');
+      const progFill = document.getElementById('cloudinaryProgressFill');
+      const cloudName = (document.getElementById('set_cloudinary_cloud_name')?.value || '').trim();
+      const preset = (document.getElementById('set_cloudinary_upload_preset')?.value || '').trim();
+
+      const setStatus = (msg, cls) => {
+        if (!statusEl) return;
+        statusEl.textContent = msg || '';
+        statusEl.className = 'upload-status-msg' + (cls ? ' ' + cls : '');
       };
-      reader.readAsDataURL(file);
+
+      if (!cloudName || !preset) {
+        e.target.value = '';
+        setStatus('Isi Cloudinary Cloud Name & Unsigned Upload Preset terlebih dahulu.', 'is-error');
+        return showToast('Lengkapi Cloud Name & Upload Preset Cloudinary dulu.', 'error');
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        e.target.value = '';
+        setStatus('Ukuran file melebihi batas 10 MB. Kompres ke 96–128 kbps dulu.', 'is-error');
+        return showToast('Ukuran file audio melebihi batas 10 MB.', 'error');
+      }
+
+      progWrap?.classList.remove('is-hidden');
+      if (progFill) progFill.style.width = '5%';
+      setStatus('Mengunggah audio ke Cloudinary... 5%', '');
+
+      try {
+        const upRes = await AsixAdapter.uploadAudioCloudinary(file, cloudName, preset, (pct) => {
+          if (progFill) progFill.style.width = `${Math.max(5, pct)}%`;
+          setStatus(`Mengunggah ke Cloudinary... ${pct}%`, '');
+        });
+
+        const urlInp = document.getElementById('set_musik_url');
+        if (urlInp) urlInp.value = upRes.url;
+
+        const titleInp = document.getElementById('set_musik_judul');
+        const autoTitle = file.name.replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').trim();
+        if (titleInp && !titleInp.value.trim()) titleInp.value = autoTitle;
+
+        const activeTitle = (titleInp?.value || autoTitle).trim();
+        updateAudioPreview(upRes.url);
+        if (progFill) progFill.style.width = '100%';
+        setStatus('Upload Cloudinary berhasil! Menyimpan pengaturan ke Google Sheets...', 'is-success');
+
+        await saveSettingsGroup({
+          musik_url: upRes.url,
+          musik_judul: activeTitle,
+          musik_aktif: 'true',
+          musik_sumber: 'cloudinary',
+          cloudinary_cloud_name: cloudName,
+          cloudinary_upload_preset: preset
+        }, null, 'MP3 berhasil diunggah ke Cloudinary & langsung aktif!');
+      } catch (err) {
+        setStatus(err.message || 'Gagal mengunggah ke Cloudinary.', 'is-error');
+        showToast(err.message || 'Gagal mengunggah ke Cloudinary.', 'error');
+      } finally {
+        e.target.value = '';
+      }
     });
 
     document.getElementById('set_musik_url')?.addEventListener('input', (e) => updateAudioPreview(e.target.value));

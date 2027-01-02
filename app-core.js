@@ -235,6 +235,46 @@
     },
     deleteRsvp(payload) {
       return this.request('deleteRsvp', Object.assign({ sessionToken: AppState.sessionToken }, payload), 'POST');
+    },
+    uploadAudioCloudinary(file, cloudName, uploadPreset, onProgress) {
+      return new Promise((resolve, reject) => {
+        const cleanCloud = String(cloudName || '').trim();
+        const cleanPreset = String(uploadPreset || '').trim();
+        if (!cleanCloud || !cleanPreset) {
+          return reject(new Error('Isi Cloud Name & Unsigned Upload Preset Cloudinary terlebih dahulu.'));
+        }
+        const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(cleanCloud)}/auto/upload`;
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('upload_preset', cleanPreset);
+        fd.append('folder', 'asix-wdd-audio');
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', endpoint, true);
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable && typeof onProgress === 'function') {
+            onProgress(Math.round((ev.loaded / ev.total) * 100));
+          }
+        };
+        xhr.onerror = () => reject(new Error('Koneksi ke Cloudinary gagal. Cek jaringan internet Anda.'));
+        xhr.onload = () => {
+          let data = {};
+          try { data = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
+          if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) {
+            resolve({
+              ok: true,
+              url: data.secure_url,
+              publicId: data.public_id || '',
+              duration: data.duration || 0,
+              bytes: data.bytes || file.size
+            });
+          } else {
+            const errMsg = (data.error && data.error.message) || `Upload Cloudinary gagal (HTTP ${xhr.status}).`;
+            reject(new Error(errMsg));
+          }
+        };
+        xhr.send(fd);
+      });
     }
   };
 
@@ -257,6 +297,7 @@
     root.style.setProperty('--accent-contrast', getContrastTextColor(accent));
 
     const fontChoice = s.font_kaligrafi || 'Great Vibes';
+    ensureGoogleFontLoaded(fontChoice);
     const fontStack = (fontChoice === 'Cormorant Garamond' || fontChoice === 'Playfair Display')
       ? `'${fontChoice}', Georgia, serif`
       : `'${fontChoice}', cursive`;
@@ -321,6 +362,34 @@
     }
   }
 
+  const OPTIONAL_FONT_URLS = {
+    'Alex Brush': 'https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap',
+    'Dancing Script': 'https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap',
+    'Playfair Display': 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap'
+  };
+
+  function ensureGoogleFontLoaded(fontName) {
+    const href = OPTIONAL_FONT_URLS[fontName];
+    if (!href) return;
+    const id = 'asix-font-' + fontName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  }
+
+  function isBlockedDriveAudioUrl(url) {
+    const u = String(url || '').trim().toLowerCase();
+    if (!u) return false;
+    return (
+      u.includes('docs.google.com/uc') ||
+      u.includes('drive.google.com/uc') ||
+      u.includes('drive.google.com/file/d/')
+    );
+  }
+
   /* ======================= PURE MP3 AUDIO CONTROLLER (ZERO SYNTH) ======================= */
   function syncAudioConfig(settings) {
     const audio = document.getElementById('bgMusicPlayer');
@@ -331,7 +400,7 @@
     const isOn = String(settings.musik_aktif || 'true').toLowerCase() !== 'false';
     const mp3Url = String(settings.musik_url || '').trim();
 
-    if (!isOn || !mp3Url) {
+    if (!isOn || !mp3Url || isBlockedDriveAudioUrl(mp3Url)) {
       audio.pause();
       audio.removeAttribute('src');
       AppState.activeMusicUrl = '';
@@ -493,6 +562,9 @@
     applyThemeTokens(AppState.pengaturan);
     renderRunningText(AppState.pengaturan.pengumuman || '');
     syncAudioConfig(AppState.pengaturan);
+    window.dispatchEvent(new CustomEvent('asix:sparkles-changed', {
+      detail: { enabled: String(AppState.pengaturan.cover_sparkle || 'true').toLowerCase() !== 'false' }
+    }));
 
     if (typeof window.renderPublicView === 'function') window.renderPublicView();
     if (typeof window.renderAdminDashboard === 'function' && document.body.classList.contains('is-admin-view')) {
@@ -725,6 +797,8 @@
     applyThemeTokens,
     renderRunningText,
     applyHeroAnimation,
+    ensureGoogleFontLoaded,
+    isBlockedDriveAudioUrl,
     syncAudioConfig,
     playRealMp3,
     toggleRealMp3,

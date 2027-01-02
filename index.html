@@ -13,13 +13,20 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="/bg-navy.webp" />
+  <link rel="preload" as="image" href="/ornamen-atas.webp" />
+  <link rel="preload" as="image" href="/ornamen-bawah.webp" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <!-- AUDIO LATAR MP3 MURNI (ZERO WEB AUDIO SYNTH) -->
-  <audio id="bgMusicPlayer" preload="none" loop playsinline></audio>
+  <!-- AUDIO LATAR MP3 MURNI (ZERO WEB AUDIO SYNTH, SUPPORT CLOUDINARY & LOKAL) -->
+  <audio id="bgMusicPlayer" preload="metadata" loop playsinline></audio>
+
+  <!-- LAPISAN EFEK MERIAH 60FPS (KELOPAK BUNGA MELAYANG & PERCIKAN SENTUH) -->
+  <div id="ambientPetalsLayer" class="ambient-petals-layer" aria-hidden="true"></div>
+  <div id="tapSparkleLayer" class="tap-sparkle-layer" aria-hidden="true"></div>
 
   <!-- RUNNING TEXT ALWAYS-VISIBLE GLOSSY CENTER-GLOW -->
   <div id="runningTextBar" class="asix-marquee-bar is-hidden" role="region" aria-label="Pengumuman Undangan">
@@ -30,8 +37,8 @@
        ZONA 1: ONBOARDING ADAPTIF ROYAL NAVY & GOLD (7 ELEMEN WAJIB)
        ======================================================================== -->
   <section id="onboardingScreen" class="onboarding-screen velvet-backdrop is-hidden" data-onboarding-theme="adaptive">
-    <img src="/ornamen-atas.png" alt="" class="onb-ornament onb-ornament-top" onerror="this.style.display='none'" />
-    <img src="/ornamen-bawah.png" alt="" class="onb-ornament onb-ornament-bottom" onerror="this.style.display='none'" />
+    <img src="/ornamen-atas.webp" alt="" class="onb-ornament onb-ornament-top" onerror="this.style.display='none'" />
+    <img src="/ornamen-bawah.webp" alt="" class="onb-ornament onb-ornament-bottom" onerror="this.style.display='none'" />
 
     <div class="onb-card">
       <!-- 1. Badge Pil Atas -->
@@ -85,9 +92,10 @@
     <div id="coverSparkles" class="cover-sparkles" aria-hidden="true"></div>
 
     <div class="cover-frame">
-      <img src="/ornamen-atas.png" alt="" class="frame-ornament-top" onerror="this.style.display='none'" />
-      <img src="/ornamen-bawah.png" alt="" class="frame-ornament-bottom" onerror="this.style.display='none'" />
-      <img src="/ornamen-bawah.png" alt="" class="frame-ornament-left" onerror="this.style.display='none'" />
+      <img src="/ornamen-atas.webp" alt="" class="frame-ornament-top" fetchpriority="high" decoding="async" onerror="this.style.display='none'" />
+      <img src="/ornamen-atas.webp" alt="" class="frame-ornament-top-left" decoding="async" onerror="this.style.display='none'" />
+      <img src="/ornamen-bawah.webp" alt="" class="frame-ornament-bottom" decoding="async" onerror="this.style.display='none'" />
+      <img src="/ornamen-bawah.webp" alt="" class="frame-ornament-left" decoding="async" onerror="this.style.display='none'" />
 
       <div class="cover-inner">
         <div id="coverMonogram" class="cover-monogram">C &amp; R</div>
@@ -95,7 +103,7 @@
 
         <div class="cover-couple-wrap">
           <h1 id="coverBrideName" class="cover-name hero-title" data-anim="fade-slide">Cinta</h1>
-          <img src="/cincin-mawar.png" alt="Cincin Pernikahan" class="cover-ring-icon" onerror="this.style.display='none'" />
+          <img src="/cincin-mawar.webp" alt="Cincin Pernikahan" class="cover-ring-icon" onerror="this.style.display='none'" />
           <h1 id="coverGroomName" class="cover-name hero-title" data-anim="fade-slide">Rangga</h1>
         </div>
 
@@ -124,8 +132,10 @@
       <div class="poster-vignette"></div>
 
       <div class="poster-gold-frame">
-        <img src="/ornamen-atas.png" alt="" class="frame-ornament-top" onerror="this.style.display='none'" />
-        <img src="/ornamen-bawah.png" alt="" class="frame-ornament-bottom" onerror="this.style.display='none'" />
+        <img src="/ornamen-atas.webp" alt="" class="frame-ornament-top" decoding="async" onerror="this.style.display='none'" />
+        <img src="/ornamen-atas.webp" alt="" class="frame-ornament-top-left" decoding="async" onerror="this.style.display='none'" />
+        <img src="/ornamen-bawah.webp" alt="" class="frame-ornament-bottom" decoding="async" onerror="this.style.display='none'" />
+        <img src="/ornamen-bawah.webp" alt="" class="frame-ornament-left" decoding="async" onerror="this.style.display='none'" />
 
         <div class="poster-top-bar">
           <span id="posterMonogramPill" class="poster-monogram-pill">C &amp; R</span>
@@ -142,7 +152,7 @@
         <div class="poster-center-hero">
           <span id="posterTagline" class="inv-kicker">The Wedding Of</span>
           <div><h2 id="posterCoupleHero" class="hero-title" data-anim="fade-slide">Cinta &amp; Rangga</h2></div>
-          <img src="/cincin-mawar.png" alt="" class="cover-ring-icon" onerror="this.style.display='none'" />
+          <img src="/cincin-mawar.webp" alt="" class="cover-ring-icon" onerror="this.style.display='none'" />
           <p id="posterDateText">Minggu, 14 Februari 2027</p>
           <div id="posterGuestBadge" class="poster-guest-tag">Tamu Kehormatan: Tamu Undangan</div>
         </div>
@@ -173,11 +183,13 @@
 
       <!-- 1. HERO PEMBUKA & AYAT -->
       <section id="sec-hero" class="inv-section inv-section-hero velvet-backdrop">
-        <img src="/ornamen-atas.png" alt="" class="frame-ornament-top" onerror="this.style.display='none'" />
+        <img src="/ornamen-atas.webp" alt="" class="frame-ornament-top hero-ornament-top" decoding="async" onerror="this.style.display='none'" />
+        <img src="/ornamen-bawah.webp" alt="" class="frame-ornament-bottom hero-ornament-bottom" decoding="async" onerror="this.style.display='none'" />
+        <img src="/ornamen-bawah.webp" alt="" class="frame-ornament-left hero-ornament-bottom" decoding="async" onerror="this.style.display='none'" />
         <div class="inv-hero-card">
           <span id="heroTaglineLabel" class="inv-kicker">The Wedding of Cinta &amp; Rangga</span>
           <h2 id="mainHeroTitle" class="hero-title" style="font-size:clamp(2.3rem,7.5vw,3.3rem)" data-anim="fade-slide">Cinta &amp; Rangga</h2>
-          <img src="/cincin-mawar.png" alt="" class="cover-ring-icon" onerror="this.style.display='none'" />
+          <img src="/cincin-mawar.webp" alt="" class="cover-ring-icon" onerror="this.style.display='none'" />
           <p id="heroOpeningText" style="font-size:0.88rem;color:#DCE5F5;margin:0.5rem 0 0;">Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Anda untuk menghadiri acara pernikahan kami.</p>
           <blockquote id="heroAyatBox" class="ayat-box">
             <span id="heroAyatText"></span>
@@ -189,7 +201,8 @@
       <!-- 2. PROFIL MEMPELAI -->
       <section id="sec-mempelai" class="inv-section">
         <div class="section-header">
-          <span class="inv-kicker">Mempelai Berbahagia</span>
+          <div class="section-floral-divider" aria-hidden="true"><img src="/cincin-mawar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" /></div>
+        <span class="inv-kicker">Mempelai Berbahagia</span>
           <h2 class="inv-heading">Assalamu'alaikum Wr. Wb.</h2>
           <p class="inv-subtext">Dengan penuh rasa syukur, kami bermaksud menyelenggarakan akad dan resepsi pernikahan putra-putri kami:</p>
         </div>
@@ -203,7 +216,7 @@
           </article>
 
           <div class="couple-amp-divider">
-            <img src="/cincin-mawar.png" alt="&" onerror="this.style.display='none'" />
+            <img src="/cincin-mawar.webp" alt="&" onerror="this.style.display='none'" />
           </div>
 
           <article class="lux-card bride-groom-card">
@@ -218,7 +231,8 @@
       <!-- 3. COUNTDOWN, JADWAL ACARA, GOOGLE CALENDAR & MAPS 4 LAPIS LAZY-LOAD -->
       <section id="sec-acara" class="inv-section">
         <div class="section-header">
-          <span class="inv-kicker">Save The Date</span>
+          <div class="section-floral-divider" aria-hidden="true"><img src="/cincin-mawar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" /></div>
+        <span class="inv-kicker">Save The Date</span>
           <h2 class="inv-heading">Rangkaian Acara</h2>
           <p id="acaraTanggalTampil" class="inv-subtext">Minggu, 14 Februari 2027</p>
         </div>
@@ -263,7 +277,8 @@
       <!-- 4. GALERI PREWEDDING + LIGHTBOX -->
       <section id="sec-galeri" class="inv-section">
         <div class="section-header">
-          <span class="inv-kicker">Momen Bahagia</span>
+          <div class="section-floral-divider" aria-hidden="true"><img src="/cincin-mawar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" /></div>
+        <span class="inv-kicker">Momen Bahagia</span>
           <h2 class="inv-heading">Galeri Prewedding</h2>
           <p class="inv-subtext">Ketuk foto untuk melihat dalam layar penuh.</p>
         </div>
@@ -276,7 +291,8 @@
       <!-- 5. LOVE STORY TIMELINE -->
       <section id="sec-story" class="inv-section">
         <div class="section-header">
-          <span class="inv-kicker">Perjalanan Cinta</span>
+          <div class="section-floral-divider" aria-hidden="true"><img src="/cincin-mawar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" /></div>
+        <span class="inv-kicker">Perjalanan Cinta</span>
           <h2 class="inv-heading">Kisah Kami</h2>
         </div>
         <div id="loveStoryList" class="story-timeline"></div>
@@ -310,7 +326,8 @@
       <!-- 7. RSVP PUBLIK, REKAP PAX, DAFTAR HADIR & FEED UCAPAN -->
       <section id="sec-rsvp" class="inv-section">
         <div class="section-header">
-          <span class="inv-kicker">Konfirmasi Kehadiran</span>
+          <div class="section-floral-divider" aria-hidden="true"><img src="/cincin-mawar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" /></div>
+        <span class="inv-kicker">Konfirmasi Kehadiran</span>
           <h2 class="inv-heading">RSVP &amp; Doa Restu</h2>
           <p class="inv-subtext">Kehadiran dan doa restu Anda adalah kebahagiaan terbesar bagi kami.</p>
         </div>
@@ -367,7 +384,8 @@
       <!-- 8. AMPLOP DIGITAL, QRIS & ALAMAT KADO -->
       <section id="sec-amplop" class="inv-section">
         <div class="section-header">
-          <span class="inv-kicker">Tanda Kasih</span>
+          <div class="section-floral-divider" aria-hidden="true"><img src="/cincin-mawar.webp" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" /></div>
+        <span class="inv-kicker">Tanda Kasih</span>
           <h2 class="inv-heading">Amplop Digital</h2>
           <p id="amplopCatatan" class="inv-subtext"></p>
         </div>
@@ -390,7 +408,10 @@
       </section>
 
       <!-- 9. HALAMAN INFO PALING KANAN + QR PNG + AKSES ADMIN ELEGAN -->
-      <section id="sec-info" class="inv-section">
+      <section id="sec-info" class="inv-section info-closing-ornament">
+        <img src="/ornamen-bawah.webp" alt="" class="info-closing-spray" loading="lazy" decoding="async" onerror="this.style.display='none'" />
+        <img src="/ornamen-bawah.webp" alt="" class="info-closing-spray-left" loading="lazy" decoding="async" onerror="this.style.display='none'" />
+        <div class="info-closing-content">
         <div class="section-header">
           <span class="inv-kicker">Info &amp; Bantuan</span>
           <h2 class="inv-heading">Info Undangan</h2>
@@ -419,6 +440,7 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             <span>Kelola Undangan (Admin)</span>
           </button>
+        </div>
         </div>
       </section>
     </main>
@@ -711,7 +733,7 @@
                   </select>
                 </div>
                 <div>
-                  <label class="field-label" for="set_cover_sparkle">Efek Kilau Emas Cover</label>
+                  <label class="field-label" for="set_cover_sparkle">Efek Kilau Emas, Kelopak Bunga &amp; Animasi Sentuh</label>
                   <select id="set_cover_sparkle" class="field-select">
                     <option value="true">Aktif (Ringan &lt;12 Partikel GPU)</option>
                     <option value="false">Nonaktif</option>
@@ -721,8 +743,9 @@
             </div>
 
             <div class="lux-card form-grid">
-              <h3 style="margin:0">Musik Latar MP3 Asli (Tanpa Synth)</h3>
-              <p class="text-muted" style="margin:0">Tempel tautan file <code>.mp3</code> (misal dari repo Vercel <code>/musik.mp3</code> atau Cloudinary) atau unggah file MP3 maks 4 MB langsung ke Google Drive. Jika kosong atau nonaktif, undangan hening dengan elegan.</p>
+              <h3 style="margin:0">Musik Latar MP3 Asli (Cloudinary / Lokal / Link Manual)</h3>
+              <p class="text-muted" style="margin:0">Pilih sumber musik agar 100% bisa diputar mulus di Android, iPhone, maupun laptop (tanpa synth &amp; bebas blokir Google Drive). Jika link kosong atau nonaktif, undangan hening dengan elegan.</p>
+
               <div class="admin-form-2col">
                 <div>
                   <label class="field-label" for="set_musik_aktif">Status Musik Latar</label>
@@ -731,17 +754,83 @@
                     <option value="false">Nonaktif (Hening)</option>
                   </select>
                 </div>
-                <div><label class="field-label" for="set_musik_judul">Judul Lagu</label><input id="set_musik_judul" class="field-input" type="text" placeholder="Contoh: Instrumental Pernikahan" /></div>
+                <div>
+                  <label class="field-label" for="set_musik_sumber">Sumber Musik MP3</label>
+                  <select id="set_musik_sumber" class="field-select">
+                    <option value="cloudinary">Upload ke Cloudinary (Direkomendasikan)</option>
+                    <option value="local">File MP3 Lokal di Repo GitHub / Pages</option>
+                    <option value="url">Tempel Link .mp3 Manual</option>
+                  </select>
+                </div>
               </div>
+
               <div>
-                <label class="field-label" for="set_musik_url">Link File MP3 Asli</label>
-                <input id="set_musik_url" class="field-input" type="text" placeholder="https://... atau /musik-wedding.mp3" />
+                <label class="field-label" for="set_musik_judul">Judul Lagu</label>
+                <input id="set_musik_judul" class="field-input" type="text" placeholder="Contoh: Instrumental Pernikahan" />
               </div>
+
+              <!-- Panel 1: Upload MP3 Langsung ke Cloudinary (Per Klien White-Label) -->
+              <div id="musicCloudinaryBox" class="music-source-panel">
+                <strong style="font-size:0.86rem">Upload MP3 Langsung ke Cloudinary (White-Label Per Klien)</strong>
+                <div class="admin-form-2col">
+                  <div>
+                    <label class="field-label" for="set_cloudinary_cloud_name">Cloudinary Cloud Name</label>
+                    <input id="set_cloudinary_cloud_name" class="field-input" type="text" placeholder="contoh: dxxxxxxxx" autocomplete="off" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="set_cloudinary_upload_preset">Unsigned Upload Preset</label>
+                    <input id="set_cloudinary_upload_preset" class="field-input" type="text" placeholder="contoh: wedding_mp3_unsigned" autocomplete="off" />
+                  </div>
+                </div>
+                <div class="flex-row">
+                  <label class="btn-gold" style="cursor:pointer">
+                    <span>Pilih &amp; Upload MP3 ke Cloudinary (Maks 10 MB)</span>
+                    <input id="file_musik_cloudinary" type="file" accept="audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/ogg,audio/wav,.mp3,.m4a" hidden />
+                  </label>
+                </div>
+                <div id="cloudinaryProgressWrap" class="upload-progress-wrap is-hidden">
+                  <div id="cloudinaryProgressFill" class="upload-progress-fill"></div>
+                </div>
+                <p id="cloudinaryUploadStatus" class="upload-status-msg"></p>
+                <details class="info-tip-details">
+                  <summary>Cara membuat Unsigned Upload Preset di Cloudinary (1 menit)</summary>
+                  <ol>
+                    <li>Masuk ke dashboard Cloudinary klien, salin <strong>Cloud Name</strong> di halaman Home.</li>
+                    <li>Buka <strong>Settings &rarr; Upload &rarr; Upload presets &rarr; Add upload preset</strong>.</li>
+                    <li>Ubah <strong>Signing Mode</strong> ke <strong>Unsigned</strong>, isi nama preset (misal <code>wedding_mp3_unsigned</code>), lalu klik <strong>Save</strong>.</li>
+                  </ol>
+                </details>
+              </div>
+
+              <!-- Panel 2: Pilih Slot File MP3 Lokal Repo -->
+              <div id="musicLocalBox" class="music-source-panel is-hidden">
+                <strong style="font-size:0.86rem">Pilih Slot File MP3 Lokal di Root Repo GitHub</strong>
+                <p class="text-muted" style="margin:0">Upload file MP3 ringan (1–2 MB, 96–128 kbps) ke root repo dengan nama yang cocok, lalu pilih slotnya di bawah ini:</p>
+                <select id="musicLocalPreset" class="field-select">
+                  <option value="">-- Pilih slot file lokal --</option>
+                  <option value="/musik-wedding.mp3">/musik-wedding.mp3</option>
+                  <option value="/musik-1.mp3">/musik-1.mp3</option>
+                  <option value="/musik-2.mp3">/musik-2.mp3</option>
+                  <option value="/musik-3.mp3">/musik-3.mp3</option>
+                </select>
+              </div>
+
+              <!-- Input Link Aktif (Otomatis Terisi dari Cloudinary / Lokal / Manual) -->
+              <div>
+                <label class="field-label" for="set_musik_url">Link File MP3 Aktif</label>
+                <input id="set_musik_url" class="field-input" type="text" placeholder="https://res.cloudinary.com/.../lagu.mp3 atau /musik-wedding.mp3" />
+              </div>
+
+              <!-- Peringatan Otomatis Bila Terdeteksi Link Google Drive -->
+              <div id="driveMusicWarnBox" class="warn-banner is-hidden">
+                <strong>Perhatian: Link Google Drive Terdeteksi!</strong><br />
+                Google Drive memblokir pemutaran streaming langsung (<code>docs.google.com/uc</code> / <code>drive.google.com/uc</code>) di browser HP &amp; laptop sehingga lagu akan berhenti di <code>0:00 / 0:00</code>. Silakan upload file MP3 lewat <strong>Cloudinary</strong> di atas, taruh file <code>.mp3</code> di root repo GitHub, atau tempel link <code>.mp3</code> langsung lainnya.
+              </div>
+
               <div class="flex-row">
-                <label class="btn-outline">Upload MP3 ke Drive (Maks 4 MB)<input id="file_musik_mp3" type="file" accept="audio/mpeg,audio/mp3,audio/*" hidden /></label>
                 <button id="btnClearMusicUrl" type="button" class="btn-danger">Hapus Link Musik</button>
               </div>
-              <audio id="adminAudioPreview" controls preload="none" style="width:100%" class="is-hidden"></audio>
+              <audio id="adminAudioPreview" controls preload="metadata" style="width:100%" class="is-hidden"></audio>
             </div>
 
             <button id="btnSaveTampilan" type="submit" class="btn-gold">Simpan Tema &amp; Musik</button>

@@ -113,6 +113,119 @@
     }
   }
 
+  /* ======================= AMBIENT PETALS, SCROLL REVEAL & TAP SPARKLES (60FPS) ======================= */
+  let scrollRevealObserver = null;
+  let lastMoveSparkleTs = 0;
+  let sparklesActive = true;
+  const prefersReducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function renderAmbientPetals(enabled) {
+    sparklesActive = String(enabled !== undefined ? enabled : 'true').toLowerCase() !== 'false';
+    const layer = document.getElementById('ambientPetalsLayer');
+    if (!layer) return;
+    if (!sparklesActive || prefersReducedMotion()) {
+      layer.innerHTML = '';
+      return;
+    }
+    if (layer.children.length > 0) return;
+
+    const specs = [
+      { kind: 'petal', left: 6,  size: 11, dur: 13.5, del: -1.5, sway: 32, navy: false },
+      { kind: 'glint', left: 14, size: 5,  dur: 9.8,  del: -4.2, sway: 20, navy: false },
+      { kind: 'petal', left: 24, size: 13, dur: 15.2, del: -7.0, sway: -36, navy: true },
+      { kind: 'petal', left: 36, size: 10, dur: 12.0, del: -3.2, sway: 26, navy: false },
+      { kind: 'glint', left: 46, size: 6,  dur: 10.6, del: -6.1, sway: -18, navy: false },
+      { kind: 'petal', left: 56, size: 12, dur: 14.4, del: -9.5, sway: 34, navy: true },
+      { kind: 'petal', left: 68, size: 11, dur: 13.0, del: -2.0, sway: -30, navy: false },
+      { kind: 'glint', left: 76, size: 5,  dur: 11.2, del: -5.4, sway: 22, navy: false },
+      { kind: 'petal', left: 85, size: 13, dur: 16.0, del: -11.0, sway: -38, navy: true },
+      { kind: 'petal', left: 93, size: 10, dur: 12.8, del: -4.8, sway: -24, navy: false },
+      { kind: 'glint', left: 31, size: 4,  dur: 11.8, del: -8.3, sway: 16, navy: false },
+      { kind: 'glint', left: 63, size: 5,  dur: 9.4,  del: -1.0, sway: -20, navy: false }
+    ];
+
+    layer.innerHTML = specs.map((p) => {
+      const cls = p.kind === 'glint' ? 'ambient-glint' : (p.navy ? 'ambient-petal is-navy' : 'ambient-petal');
+      return `<span class="${cls}" style="left:${p.left}%;--p-size:${p.size}px;--p-dur:${p.dur}s;--p-del:${p.del}s;--p-sway:${p.sway}px"></span>`;
+    }).join('');
+  }
+
+  function observeRevealTargets() {
+    const scope = document.querySelector('.invitation-scroll-col');
+    if (!scope) return;
+    const targets = scope.querySelectorAll('.section-header, .lux-card, .cd-box, .rsvp-stat-box, .gallery-item, .story-node');
+    if (!targets.length) return;
+
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+      targets.forEach((el) => el.classList.add('is-revealed'));
+      return;
+    }
+
+    if (!scrollRevealObserver) {
+      scrollRevealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            scrollRevealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+    }
+
+    const vh = window.innerHeight || 800;
+    targets.forEach((el) => {
+      if (el.classList.contains('is-revealed')) return;
+      el.classList.add('reveal-on-scroll');
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.96 && rect.bottom > 0) {
+        el.classList.add('is-revealed');
+      } else {
+        scrollRevealObserver.observe(el);
+      }
+    });
+  }
+
+  function spawnSparkleDot(x, y, dx, dy, isTrail) {
+    const layer = document.getElementById('tapSparkleLayer');
+    if (!layer || layer.children.length > 28) return;
+    const dot = document.createElement('span');
+    dot.className = isTrail ? 'tap-burst-dot is-trail' : 'tap-burst-dot';
+    dot.style.left = `${x}px`;
+    dot.style.top = `${y}px`;
+    dot.style.setProperty('--dx', `${dx}px`);
+    dot.style.setProperty('--dy', `${dy}px`);
+    layer.appendChild(dot);
+    setTimeout(() => dot.remove(), isTrail ? 560 : 650);
+  }
+
+  function initInteractiveSparkles() {
+    window.addEventListener('asix:sparkles-changed', (ev) => {
+      const enabled = ev && ev.detail ? ev.detail.enabled : true;
+      renderAmbientPetals(enabled ? 'true' : 'false');
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (!sparklesActive || prefersReducedMotion() || document.body.classList.contains('is-admin-view')) return;
+      const count = 6;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.5 - 0.25);
+        const dist = 24 + Math.random() * 34;
+        spawnSparkleDot(e.clientX, e.clientY, Math.round(Math.cos(angle) * dist), Math.round(Math.sin(angle) * dist - 8), false);
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointermove', (e) => {
+      if (!sparklesActive || prefersReducedMotion() || document.body.classList.contains('is-admin-view')) return;
+      if (e.pointerType !== 'touch' && e.buttons !== 1) return;
+      const now = Date.now();
+      if (now - lastMoveSparkleTs < 130) return;
+      lastMoveSparkleTs = now;
+      const dx = Math.round((Math.random() - 0.5) * 24);
+      const dy = Math.round(-16 - Math.random() * 20);
+      spawnSparkleDot(e.clientX, e.clientY, dx, dy, true);
+    }, { passive: true });
+  }
+
   /* ======================= COVER SPARKLES (<12 GPU PARTICLES) ======================= */
   function renderCoverSparkles(enabled) {
     const box = document.getElementById('coverSparkles');
@@ -411,6 +524,8 @@
     }
 
     renderQrInvitationCard();
+    renderAmbientPetals(s.cover_sparkle);
+    requestAnimationFrame(observeRevealTargets);
   }
 
   function renderAvatar(elId, url, initial) {
@@ -487,7 +602,13 @@
   function initPublic() {
     const { AppState, AsixAdapter, showToast, openModal, copyText, playRealMp3, getShareBaseLink } = window.AsixCore;
 
-    // 1. Tombol Buka Undangan — INSTAN <200ms + Trigger Pure MP3 + Lazy Maps
+    // 0. Init Interactive Touch Sparkles & Ambient Petals + Scroll Reveal
+    initInteractiveSparkles();
+    renderAmbientPetals(AppState.pengaturan?.cover_sparkle);
+    observeRevealTargets();
+    setTimeout(observeRevealTargets, 1400);
+
+    // 1. Tombol Buka Undangan — INSTAN <200ms + Trigger Pure MP3 + Lazy Maps + Reveal
     document.getElementById('btnOpenInvitation')?.addEventListener('click', () => {
       const cover = document.getElementById('coverOverlay');
       AppState.coverOpened = true;
@@ -499,6 +620,7 @@
         setTimeout(() => cover.classList.add('is-hidden'), 260);
       }
       window.dispatchEvent(new CustomEvent('asix:cover-opened'));
+      requestAnimationFrame(observeRevealTargets);
     });
 
     // 2. RSVP Status -> toggle Pax visibility

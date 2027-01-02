@@ -16,6 +16,12 @@
   Cache-Control: no-cache, must-revalidate
 /app-admin-tools.js
   Cache-Control: no-cache, must-revalidate
+/*.webp
+  Cache-Control: public, max-age=604800
+/*.png
+  Cache-Control: public, max-age=604800
+/*.mp3
+  Cache-Control: public, max-age=604800
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

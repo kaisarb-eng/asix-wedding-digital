@@ -1,56 +1,58 @@
-/**
- * ASIX WEDDING DIGITAL (ASX-WDD) — Service Worker Network-First (v1.1.0 Stitch UI)
- * Bypass total untuk script.google.com & googleusercontent.com agar data real-time.
- */
-const WDD_CACHE_NAME = 'asix-wdd-static-v1.1.0';
-const WDD_CORE_ASSETS = [
-  '/', '/index.html', '/styles.css', '/manifest.json',
-  '/app-core.js', '/app-public.js', '/app-admin.js'
+/* Asix Wedding Digital (ASX-WDD) Service Worker v2.0.0 - Network-First */
+const CACHE_NAME = 'asix-wdd-v2.0.0';
+const CORE_ASSETS = [
+  '/',
+  '/index.html',
+  '/styles.css',
+  '/app-core.js',
+  '/app-public.js',
+  '/app-admin.js',
+  '/app-admin-tools.js',
+  '/manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(WDD_CACHE_NAME)
-      .then((cache) => cache.addAll(WDD_CORE_ASSETS).catch(() => null))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== WDD_CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  const host = url.hostname.toLowerCase();
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
 
+  // WAJIB bypass GAS API, Google Drive media, Maps, & external audio streams
   if (
-    host.includes('script.google.com') ||
-    host.includes('googleusercontent.com') ||
-    host.includes('drive.google.com') ||
-    host.includes('docs.google.com') ||
-    host.includes('maps.google.com') ||
-    host.includes('google.com') ||
-    url.origin !== self.location.origin
+    url.hostname.includes('script.google.com') ||
+    url.hostname.includes('googleusercontent.com') ||
+    url.hostname.includes('drive.google.com') ||
+    url.hostname.includes('docs.google.com') ||
+    url.hostname.includes('maps.google.com') ||
+    url.hostname.includes('googleapis.com')
   ) {
     return;
   }
 
-  event.respondWith(
-    fetch(req)
-      .then((networkRes) => {
-        if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
-          const clone = networkRes.clone();
-          caches.open(WDD_CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => null);
-        }
-        return networkRes;
-      })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('/index.html')))
-  );
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request))
+    );
+  }
 });

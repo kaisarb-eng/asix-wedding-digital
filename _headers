@@ -1,0 +1,21 @@
+/
+  Cache-Control: no-cache, no-store, must-revalidate
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+/manifest.json
+  Cache-Control: no-cache, no-store, must-revalidate
+/styles.css
+  Cache-Control: no-cache, must-revalidate
+/app-core.js
+  Cache-Control: no-cache, must-revalidate
+/app-public.js
+  Cache-Control: no-cache, must-revalidate
+/app-admin.js
+  Cache-Control: no-cache, must-revalidate
+/app-admin-tools.js
+  Cache-Control: no-cache, must-revalidate
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

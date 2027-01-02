@@ -1,575 +1,617 @@
-/**
- * ============================================================================
- * ASIX WEDDING DIGITAL (Kode Aplikasi: ASX-WDD)
- * File: app-public.js (Cover Personal, Countdown, Mempelai, Acara & Calendar,
- *       Galeri Lightbox, Love Story, RSVP Publik, Amplop Digital & Info)
- * ============================================================================
- */
+/* ============================================================================
+ * ASIX WEDDING DIGITAL (ASX-WDD) v2.0 — app-public.js
+ * Cover Sampul Instan <200ms, Split-Screen + Single-Page Scroll, Countdown,
+ * Google Calendar, Google Maps 4 Lapis Lazy-Load, Galeri Lightbox, Love Story,
+ * Dresscode/Streaming/Adab Auto-Hide, RSVP + Rekap Pax, Amplop + QRIS, Info + QR
+ * ============================================================================ */
 
 (function () {
   'use strict';
 
-  const MONTHS_ID = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
-  const DAYS_ID = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
-
   let countdownTimer = null;
-  let lightboxIndex = 0;
+  let mapsMountedSignature = '';
 
-  function parseEditorialDate(isoStr, akadDateStr) {
-    let dt = isoStr ? new Date(isoStr) : null;
-    if (!dt || isNaN(dt.getTime())) {
-      dt = akadDateStr ? new Date(`${akadDateStr}T08:00:00+07:00`) : new Date('2027-02-14T08:00:00+07:00');
+  /* ======================= 4-LAYER GOOGLE MAPS + LAZY LOAD ======================= */
+  function resolveGoogleMapsEmbed(s) {
+    const rawEmbed = String(s.lokasi_maps_embed || '').trim();
+    const rawUrl = String(s.lokasi_maps_url || '').trim();
+    const rawCoord = String(s.lokasi_koordinat || '').trim();
+    const rawAddress = String(s.resepsi_alamat || s.akad_alamat || s.resepsi_tempat || s.akad_tempat || '').trim();
+
+    // Lapis 1: Embed iframe / URL /maps/embed
+    const iframeMatch = rawEmbed.match(/src=["']([^"']+)["']/i);
+    if (iframeMatch && iframeMatch[1]) {
+      return { embedUrl: iframeMatch[1], externalUrl: rawUrl || iframeMatch[1] };
     }
-    if (isNaN(dt.getTime())) dt = new Date('2027-02-14T08:00:00+07:00');
-    return {
-      dayName: DAYS_ID[dt.getDay()],
-      dateNum: String(dt.getDate()).padStart(2, '0'),
-      monthName: MONTHS_ID[dt.getMonth()],
-      yearNum: String(dt.getFullYear())
-    };
-  }
+    if (/google\.com\/maps\/embed/i.test(rawEmbed)) {
+      return { embedUrl: rawEmbed, externalUrl: rawUrl || rawEmbed };
+    }
 
-  function buildGoogleCalendarUrl(title, dateYmd, timeRange, locationName, address) {
-    const cleanDate = String(dateYmd || '2027-02-14').replace(/-/g, '');
-    const timeMatches = String(timeRange || '08:00 - 10:00').match(/(\d{1,2})[:.](\d{2})/g) || [];
-    const fmtTime = (t, fallback) => {
-      const m = String(t || fallback).match(/(\d{1,2})[:.](\d{2})/);
-      if (!m) return fallback;
-      return String(m[1]).padStart(2, '0') + String(m[2]).padStart(2, '0') + '00';
-    };
-    const startT = fmtTime(timeMatches[0], '080000');
-    const endT = fmtTime(timeMatches[1], '110000');
-    const dates = `${cleanDate}T${startT}/${cleanDate}T${endT}`;
-    const loc = [locationName, address].filter(Boolean).join(', ');
-    const url = new URL('https://calendar.google.com/calendar/render');
-    url.searchParams.set('action', 'TEMPLATE');
-    url.searchParams.set('text', title);
-    url.searchParams.set('dates', dates);
-    url.searchParams.set('location', loc);
-    url.searchParams.set('ctz', 'Asia/Jakarta');
-    url.searchParams.set('details', `Undangan Pernikahan Digital: ${window.WDD.buildBaseInvitationUrl('')}`);
-    return url.toString();
-  }
-
-  function formatIgHref(raw) {
-    const s = String(raw || '').trim();
-    if (!s) return '';
-    if (/^https?:\/\//i.test(s)) return s;
-    const handle = s.replace(/^@+/, '');
-    return `https://instagram.com/${encodeURIComponent(handle)}`;
-  }
-
-  const PublicModule = {
-    init() {
-      const WDD = window.WDD;
-
-      // Buka Undangan -> Mulai Musik + Reveal App Shell
-      const btnOpen = WDD.$('btnOpenInvitation');
-      if (btnOpen) {
-        btnOpen.addEventListener('click', () => {
-          const cover = WDD.$('coverScreen');
-          WDD.state.coverOpened = true;
-          document.body.classList.remove('cover-locked');
-          if (cover) {
-            cover.classList.add('cover-exit');
-            setTimeout(() => cover.classList.add('hidden'), 560);
-          }
-          WDD.music.play();
-        });
-      }
-
-      // Floating Music Play/Pause
-      const btnMusic = WDD.$('btnFloatingMusic');
-      if (btnMusic) btnMusic.addEventListener('click', () => WDD.music.toggle());
-
-      // Quick CTA dari Hero
-      const btnGoRsvp = WDD.$('btnGoRsvp');
-      if (btnGoRsvp) btnGoRsvp.addEventListener('click', () => WDD.switchView('rsvp'));
-      const btnGoAcara = WDD.$('btnGoAcara');
-      if (btnGoAcara) btnGoAcara.addEventListener('click', () => WDD.switchView('acara'));
-
-      // Toggle Pax field saat "Tidak Hadir"
-      const rsvpStatus = WDD.$('rsvpStatus');
-      const rsvpPaxGroup = WDD.$('rsvpPaxGroup');
-      if (rsvpStatus && rsvpPaxGroup) {
-        rsvpStatus.addEventListener('change', () => {
-          rsvpPaxGroup.classList.toggle('hidden', rsvpStatus.value === 'Tidak Hadir');
-        });
-      }
-
-      // Form RSVP Publik
-      const rsvpForm = WDD.$('rsvpForm');
-      if (rsvpForm) {
-        rsvpForm.addEventListener('submit', async (ev) => {
-          ev.preventDefault();
-          const btn = WDD.$('btnSubmitRsvp');
-          const payload = {
-            nama_tamu: WDD.$('rsvpNama').value.trim(),
-            status_hadir: WDD.$('rsvpStatus').value,
-            jumlah_pax: WDD.$('rsvpStatus').value === 'Tidak Hadir' ? 0 : parseInt(WDD.$('rsvpPax').value, 10) || 1,
-            ucapan: WDD.$('rsvpUcapan').value.trim()
-          };
-          if (!payload.nama_tamu || !payload.ucapan) {
-            return WDD.toast('Nama dan ucapan wajib diisi.', 'error');
-          }
-
-          WDD.setBtnLoading(btn, true, 'Mengirim...');
-          try {
-            const res = await WDD.apiPost('submitRsvp', payload);
-            if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal mengirim RSVP.');
-            WDD.state.data.rsvp = res.rsvp || WDD.state.data.rsvp;
-            WDD.state.data.rsvpStats = res.rsvpStats || WDD.state.data.rsvpStats;
-            PublicModule.renderRsvp();
-            WDD.$('rsvpUcapan').value = '';
-            WDD.toast(res.message || 'RSVP & ucapan berhasil dikirim!', 'success');
-          } catch (err) {
-            WDD.toast(err.message || 'Terjadi kesalahan saat mengirim RSVP.', 'error');
-          } finally {
-            WDD.setBtnLoading(btn, false);
-          }
-        });
-      }
-
-      // Salin Alamat Kado
-      const btnCopyKado = WDD.$('btnCopyKado');
-      if (btnCopyKado) {
-        btnCopyKado.addEventListener('click', () => {
-          const s = WDD.state.data.pengaturan || {};
-          const text = [s.kado_nama_penerima, s.kado_alamat, s.kado_no_hp].filter(Boolean).join('\n');
-          if (text) WDD.copyText(text, 'Alamat kado');
-        });
-      }
-
-      // Info Page Actions
-      const btnDlInfoQr = WDD.$('btnDownloadInfoQr');
-      if (btnDlInfoQr) btnDlInfoQr.addEventListener('click', () => WDD.downloadQrCard('infoQrCanvas'));
-
-      const btnCopyBase = WDD.$('btnCopyBaseLink');
-      if (btnCopyBase) {
-        btnCopyBase.addEventListener('click', () => WDD.copyText(WDD.buildBaseInvitationUrl(''), 'Link undangan'));
-      }
-
-      const btnInfoAdmin = WDD.$('btnInfoAdminAccess');
-      if (btnInfoAdmin) {
-        btnInfoAdmin.addEventListener('click', () => {
-          if (WDD.state.sessionToken) WDD.switchView('admin');
-          else WDD.$('modalLoginAdmin').classList.remove('hidden');
-        });
-      }
-
-      // Lightbox Controls
-      const lbModal = WDD.$('modalLightbox');
-      const btnPrev = WDD.$('btnLbPrev');
-      const btnNext = WDD.$('btnLbNext');
-      const btnClose = WDD.$('btnLbClose');
-      if (btnPrev) btnPrev.addEventListener('click', () => PublicModule.stepLightbox(-1));
-      if (btnNext) btnNext.addEventListener('click', () => PublicModule.stepLightbox(1));
-      if (btnClose) btnClose.addEventListener('click', () => lbModal.classList.add('hidden'));
-      if (lbModal) {
-        lbModal.addEventListener('click', (ev) => {
-          if (ev.target === lbModal) lbModal.classList.add('hidden');
-        });
-      }
-      document.addEventListener('keydown', (ev) => {
-        if (!lbModal || lbModal.classList.contains('hidden')) return;
-        if (ev.key === 'Escape') lbModal.classList.add('hidden');
-        if (ev.key === 'ArrowLeft') PublicModule.stepLightbox(-1);
-        if (ev.key === 'ArrowRight') PublicModule.stepLightbox(1);
-      });
-    },
-
-    renderAll() {
-      PublicModule.renderBrandingAndCover();
-      PublicModule.renderBeranda();
-      PublicModule.renderAcara();
-      PublicModule.renderGaleriAndStory();
-      PublicModule.renderRsvp();
-      PublicModule.renderAmplop();
-      PublicModule.renderInfo();
-      window.WDD.music.syncButton();
-    },
-
-    renderBrandingAndCover() {
-      const WDD = window.WDD;
-      const s = WDD.state.data.pengaturan || {};
-      const coupleStr = `${s.wanita_panggilan || 'Cinta'} & ${s.pria_panggilan || 'Rangga'}`;
-      const appName = s.nama_app || 'Asix Wedding Digital';
-      const tagline = s.tagline || `The Wedding of ${coupleStr}`;
-      const logo = s.logo_url || '/icon-192.png';
-
-      document.title = `${coupleStr} — ${appName}`;
-      WDD.$('headerTitle').textContent = appName;
-      WDD.$('headerSubtitle').textContent = tagline;
-      WDD.$('headerLogo').src = logo;
-      if (WDD.$('adminSidebarMono')) WDD.$('adminSidebarMono').textContent = s.monogram_teks || 'C&R';
-      if (WDD.$('sidebarCoupleName')) WDD.$('sidebarCoupleName').textContent = coupleStr;
-      if (WDD.$('sidebarCoupleDate')) WDD.$('sidebarCoupleDate').textContent = s.tanggal_tampil || '';
-
-      // Floating WA
-      const waNum = WDD.formatWaNumber(s.wa_admin || s.wa_support || '0851-1314-8357');
-      const waMsg = encodeURIComponent(`Halo, saya ingin bertanya mengenai undangan pernikahan ${coupleStr}.`);
-      WDD.$('btnFloatingWa').href = `https://wa.me/${waNum}?text=${waMsg}`;
-
-      // Cover Sampul Personal (Persis Stitch Royal Navy & Gold Botanical)
-      WDD.$('coverMonogram').textContent = s.monogram_teks || `${(s.wanita_panggilan || 'C')[0]} & ${(s.pria_panggilan || 'R')[0]}`;
-      WDD.$('coverTagline').textContent = tagline;
-      WDD.$('coverGroomName').textContent = (s.pria_nama_lengkap || s.pria_panggilan || 'Rangga Pratama').split(',')[0].trim();
-      WDD.$('coverBrideName').textContent = (s.wanita_nama_lengkap || s.wanita_panggilan || 'Cinta Kirana').split(',')[0].trim();
-      WDD.$('coverPembuka').textContent = s.cover_pembuka || '';
-      WDD.$('coverSapaan').textContent = s.cover_sapaan || 'Kepada Yth. Bapak/Ibu/Saudara/i';
-      WDD.$('coverGuestName').textContent = WDD.state.guestName || 'Tamu Undangan';
-
-      const coverPhotoWrap = WDD.$('coverPhotoWrap');
-      const coverPhotoImg = WDD.$('coverPhotoImg');
-      const heroPhotoFrame = WDD.$('heroPhotoFrame');
-      const heroPhotoImg = WDD.$('heroPhotoImg');
-      const heroSrc = s.cover_foto_url || (WDD.state.data.galeri && WDD.state.data.galeri[0] ? WDD.state.data.galeri[0].foto_url : '');
-      if (s.cover_foto_url) {
-        coverPhotoImg.src = s.cover_foto_url;
-        coverPhotoWrap.classList.remove('hidden');
-      } else {
-        coverPhotoWrap.classList.add('hidden');
-      }
-      if (heroPhotoFrame && heroPhotoImg) {
-        if (heroSrc) { heroPhotoImg.src = heroSrc; heroPhotoFrame.classList.remove('hidden'); }
-        else heroPhotoFrame.classList.add('hidden');
-      }
-
-      const ed = parseEditorialDate(s.hari_h_iso, s.akad_tanggal);
-      WDD.$('coverDayName').textContent = ed.dayName;
-      WDD.$('coverDateNum').textContent = ed.dateNum;
-      WDD.$('coverMonthName').textContent = `${ed.monthName}.`;
-      WDD.$('coverYearNum').textContent = ed.yearNum;
-      WDD.$('coverTimeText').textContent = (s.akad_waktu || '08:00 WIB').split('-')[0].trim();
-      WDD.$('coverVenueLine').textContent = s.resepsi_tempat ? `@${s.resepsi_tempat}` : (s.akad_tempat ? `@${s.akad_tempat}` : '');
-
-      const famLines = [];
-      if (s.kontak_keluarga_1_nama || s.kontak_keluarga_1_wa) famLines.push(`${WDD.escapeHtml(s.kontak_keluarga_1_nama || 'Keluarga 1')}: ${WDD.escapeHtml(s.kontak_keluarga_1_wa || '')}`);
-      if (s.kontak_keluarga_2_nama || s.kontak_keluarga_2_wa) famLines.push(`${WDD.escapeHtml(s.kontak_keluarga_2_nama || 'Keluarga 2')}: ${WDD.escapeHtml(s.kontak_keluarga_2_wa || '')}`);
-      WDD.$('coverRsvpFamily').innerHTML = famLines.length ? `<strong>RSVP KELUARGA</strong>${famLines.join('<br>')}` : '';
-
-      const sparkles = WDD.$('coverSparkles');
-      if (sparkles) sparkles.classList.toggle('sparkle-off', String(s.cover_sparkle || 'true') === 'false');
-    },
-
-    renderBeranda() {
-      const WDD = window.WDD;
-      const s = WDD.state.data.pengaturan || {};
-      const coupleStr = `${s.wanita_panggilan || 'Cinta'} & ${s.pria_panggilan || 'Rangga'}`;
-
-      WDD.$('heroTagline').textContent = s.tagline || `The Wedding of ${coupleStr}`;
-      WDD.applyHeroAnimation(WDD.$('heroCoupleTitle'), coupleStr, s.hero_animation || 'fade-slide');
-      WDD.$('heroTanggalTampil').textContent = s.tanggal_tampil || '';
-      WDD.$('heroGuestBadge').textContent = WDD.state.guestName !== 'Tamu Undangan'
-        ? `Undangan spesial untuk ${WDD.state.guestName}`
-        : 'Merupakan suatu kehormatan atas kehadiran dan doa restu Anda';
-
-      // Ayat / Kutipan
-      const ayatBox = WDD.$('ayatBox');
-      if (s.ayat_kutipan) {
-        WDD.$('ayatKutipan').textContent = `"${s.ayat_kutipan}"`;
-        WDD.$('ayatSumber').textContent = s.ayat_sumber ? `— ${s.ayat_sumber}` : '';
-        ayatBox.classList.remove('hidden');
-      } else {
-        ayatBox.classList.add('hidden');
-      }
-
-      // Mempelai Pria & Wanita
-      WDD.$('priaFoto').src = s.pria_foto_url || s.logo_url || '/icon-192.png';
-      WDD.$('priaPanggilan').textContent = s.pria_panggilan || 'Rangga';
-      WDD.$('priaNamaLengkap').textContent = s.pria_nama_lengkap || '';
-      WDD.$('priaOrtu').textContent = s.pria_ortu || '';
-      const priaIg = WDD.$('priaIgLink');
-      if (s.pria_ig) {
-        priaIg.href = formatIgHref(s.pria_ig);
-        priaIg.textContent = s.pria_ig;
-        priaIg.classList.remove('hidden');
-      } else priaIg.classList.add('hidden');
-
-      WDD.$('wanitaFoto').src = s.wanita_foto_url || s.logo_url || '/icon-192.png';
-      WDD.$('wanitaPanggilan').textContent = s.wanita_panggilan || 'Cinta';
-      WDD.$('wanitaNamaLengkap').textContent = s.wanita_nama_lengkap || '';
-      WDD.$('wanitaOrtu').textContent = s.wanita_ortu || '';
-      const wanitaIg = WDD.$('wanitaIgLink');
-      if (s.wanita_ig) {
-        wanitaIg.href = formatIgHref(s.wanita_ig);
-        wanitaIg.textContent = s.wanita_ig;
-        wanitaIg.classList.remove('hidden');
-      } else wanitaIg.classList.add('hidden');
-
-      // Blok Kondisional 1: Dresscode
-      const dcBlock = WDD.$('blockDresscode');
-      const dcColors = String(s.dresscode_warna || '').split(',').map((c) => c.trim()).filter(Boolean);
-      const dcNotes = String(s.dresscode_catatan || '').trim();
-      if (dcColors.length || dcNotes) {
-        WDD.$('dresscodeJudul').textContent = s.dresscode_judul || 'Dresscode';
-        WDD.$('dresscodeCatatan').textContent = dcNotes;
-        WDD.$('dresscodeSwatches').innerHTML = dcColors.map((hex) => `
-          <span class="swatch-dot-only" title="${WDD.escapeHtml(hex)}" style="background:${WDD.escapeHtml(hex)}"></span>
-        `).join('');
-        dcBlock.classList.remove('hidden');
-      } else {
-        dcBlock.classList.add('hidden');
-      }
-
-      // Blok Kondisional 2: Live Streaming
-      const stBlock = WDD.$('blockStreaming');
-      const stUrl = String(s.streaming_url || '').trim();
-      if (stUrl) {
-        WDD.$('streamingJudul').textContent = s.streaming_judul || 'Live Streaming';
-        WDD.$('streamingCatatan').textContent = s.streaming_catatan || '';
-        WDD.$('streamingLinkBtn').href = stUrl;
-        stBlock.classList.remove('hidden');
-      } else {
-        stBlock.classList.add('hidden');
-      }
-
-      // Blok Kondisional 3: Adab Walimah
-      const adabBlock = WDD.$('blockAdab');
-      const adabNotes = String(s.adab_catatan || '').trim();
-      if (adabNotes) {
-        WDD.$('adabJudul').textContent = s.adab_judul || 'Adab Walimah & Catatan Keluarga';
-        WDD.$('adabCatatan').textContent = adabNotes;
-        adabBlock.classList.remove('hidden');
-      } else {
-        adabBlock.classList.add('hidden');
-      }
-
-      PublicModule.startCountdown(s.hari_h_iso);
-    },
-
-    startCountdown(isoStr) {
-      const WDD = window.WDD;
-      if (countdownTimer) clearInterval(countdownTimer);
-      const targetTs = new Date(isoStr || '2027-02-14T08:00:00+07:00').getTime();
-
-      const tick = () => {
-        const diff = Math.max(0, (isNaN(targetTs) ? Date.now() : targetTs) - Date.now());
-        const d = Math.floor(diff / 86400000);
-        const h = Math.floor((diff % 86400000) / 3600000);
-        const m = Math.floor((diff % 3600000) / 60000);
-        const s = Math.floor((diff % 60000) / 1000);
-        WDD.$('cdDays').textContent = String(d).padStart(2, '0');
-        WDD.$('cdHours').textContent = String(h).padStart(2, '0');
-        WDD.$('cdMins').textContent = String(m).padStart(2, '0');
-        WDD.$('cdSecs').textContent = String(s).padStart(2, '0');
+    // Lapis 2: Koordinat langsung atau koordinat dalam URL
+    const coordRegex = /(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/;
+    const coordMatch = rawCoord.match(coordRegex) || rawUrl.match(coordRegex);
+    if (coordMatch) {
+      const q = `${coordMatch[1]},${coordMatch[2]}`;
+      return {
+        embedUrl: `https://maps.google.com/maps?q=${encodeURIComponent(q)}&t=&z=15&ie=UTF8&iwloc=&output=embed`,
+        externalUrl: rawUrl || `https://www.google.com/maps?q=${encodeURIComponent(q)}`
       };
-      tick();
-      countdownTimer = setInterval(tick, 1000);
-    },
-
-    renderAcara() {
-      const WDD = window.WDD;
-      const s = WDD.state.data.pengaturan || {};
-      const couple = `${s.wanita_panggilan || 'Cinta'} & ${s.pria_panggilan || 'Rangga'}`;
-
-      WDD.$('akadJudul').textContent = s.akad_judul || 'Akad Nikah';
-      WDD.$('akadTanggalText').textContent = s.tanggal_tampil || s.akad_tanggal || '';
-      WDD.$('akadWaktuText').textContent = s.akad_waktu || '';
-      WDD.$('akadTempatText').textContent = s.akad_tempat || '';
-      WDD.$('akadAlamatText').textContent = s.akad_alamat || '';
-      WDD.$('btnCalAkad').href = buildGoogleCalendarUrl(
-        `${s.akad_judul || 'Akad Nikah'} ${couple}`,
-        s.akad_tanggal, s.akad_waktu, s.akad_tempat, s.akad_alamat
-      );
-
-      WDD.$('resepsiJudul').textContent = s.resepsi_judul || 'Resepsi Pernikahan';
-      WDD.$('resepsiTanggalText').textContent = s.tanggal_tampil || s.resepsi_tanggal || '';
-      WDD.$('resepsiWaktuText').textContent = s.resepsi_waktu || '';
-      WDD.$('resepsiTempatText').textContent = s.resepsi_tempat || '';
-      WDD.$('resepsiAlamatText').textContent = s.resepsi_alamat || '';
-      WDD.$('btnCalResepsi').href = buildGoogleCalendarUrl(
-        `${s.resepsi_judul || 'Resepsi Pernikahan'} ${couple}`,
-        s.resepsi_tanggal, s.resepsi_waktu, s.resepsi_tempat, s.resepsi_alamat
-      );
-
-      WDD.$('acaraMapAddress').textContent = [s.resepsi_tempat || s.akad_tempat, s.resepsi_alamat || s.akad_alamat].filter(Boolean).join(' — ');
-      WDD.renderGoogleMapEmbed(WDD.$('acaraMapEmbedWrap'), WDD.$('btnAcaraOpenMaps'), s);
-    },
-
-    renderGaleriAndStory() {
-      const WDD = window.WDD;
-      const galeri = WDD.state.data.galeri || [];
-      const grid = WDD.$('galeriGrid');
-      const empty = WDD.$('galeriEmpty');
-
-      if (!galeri.length) {
-        grid.innerHTML = '';
-        empty.classList.remove('hidden');
-      } else {
-        empty.classList.add('hidden');
-        grid.innerHTML = galeri.map((item, idx) => `
-          <div class="galeri-item" data-lb-idx="${idx}" role="button" tabindex="0" aria-label="Lihat foto ${WDD.escapeHtml(item.judul)}">
-            <img src="${WDD.escapeHtml(item.foto_url)}" alt="${WDD.escapeHtml(item.judul)}" loading="lazy">
-            <div class="galeri-cap">${WDD.escapeHtml(item.judul || 'Momen Bahagia')}</div>
-          </div>
-        `).join('');
-
-        grid.querySelectorAll('.galeri-item').forEach((card) => {
-          const open = () => PublicModule.openLightbox(parseInt(card.dataset.lbIdx, 10) || 0);
-          card.addEventListener('click', open);
-          card.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') open(); });
-        });
-      }
-
-      const stories = WDD.state.data.loveStory || [];
-      const stBlock = WDD.$('blockLoveStory');
-      const stList = WDD.$('loveStoryTimeline');
-      if (!stories.length) {
-        stBlock.classList.add('hidden');
-        stList.innerHTML = '';
-      } else {
-        stBlock.classList.remove('hidden');
-        stList.innerHTML = stories.map((st) => `
-          <article class="timeline-item">
-            ${st.tahun ? `<span class="timeline-year">${WDD.escapeHtml(st.tahun)}</span>` : ''}
-            <h4 style="margin:0 0 6px;">${WDD.escapeHtml(st.judul)}</h4>
-            <p style="margin:0;font-size:0.88rem;color:var(--text-muted);white-space:pre-line;">${WDD.escapeHtml(st.cerita)}</p>
-            ${st.foto_url ? `<img src="${WDD.escapeHtml(st.foto_url)}" alt="${WDD.escapeHtml(st.judul)}" loading="lazy" style="margin-top:12px;border-radius:12px;max-height:240px;object-fit:cover;width:100%;">` : ''}
-          </article>
-        `).join('');
-      }
-    },
-
-    openLightbox(idx) {
-      const WDD = window.WDD;
-      const galeri = WDD.state.data.galeri || [];
-      if (!galeri.length) return;
-      lightboxIndex = ((idx % galeri.length) + galeri.length) % galeri.length;
-      const item = galeri[lightboxIndex];
-      WDD.$('lightboxImg').src = item.foto_url;
-      WDD.$('lightboxCaption').textContent = item.judul || `Foto ${lightboxIndex + 1} / ${galeri.length}`;
-      WDD.$('modalLightbox').classList.remove('hidden');
-    },
-
-    stepLightbox(delta) {
-      PublicModule.openLightbox(lightboxIndex + delta);
-    },
-
-    renderRsvp() {
-      const WDD = window.WDD;
-      const list = WDD.state.data.rsvp || [];
-      const stats = WDD.state.data.rsvpStats || {};
-
-      // Auto-isi nama tamu dari ?to= bila input masih kosong
-      const inpNama = WDD.$('rsvpNama');
-      if (inpNama && !inpNama.value && WDD.state.guestName && WDD.state.guestName !== 'Tamu Undangan') {
-        inpNama.value = WDD.state.guestName;
-      }
-
-      WDD.$('statTotalPax').textContent = String(stats.totalPaxHadir || 0);
-      WDD.$('statHadir').textContent = String(stats.totalHadir || 0);
-      WDD.$('statRagu').textContent = String(stats.totalRagu || 0);
-      WDD.$('statTidakHadir').textContent = String(stats.totalTidakHadir || 0);
-      WDD.$('rsvpTotalCount').textContent = String(list.length);
-
-      const hadirWrap = WDD.$('daftarHadirWrap');
-      const daftarHadir = stats.daftarHadir || [];
-      hadirWrap.innerHTML = daftarHadir.length
-        ? daftarHadir.map((g) => `<span class="guest-pill">✓ ${WDD.escapeHtml(g.nama_tamu)} (${g.jumlah_pax} pax)</span>`).join('')
-        : '<span class="section-sub">Jadilah tamu pertama yang mengonfirmasi kehadiran.</span>';
-
-      const feed = WDD.$('rsvpFeedList');
-      if (!list.length) {
-        feed.innerHTML = '<div class="card-solid" style="text-align:center;color:var(--text-muted);">Belum ada ucapan tamu.</div>';
-        return;
-      }
-
-      feed.innerHTML = list.map((item) => {
-        const bCls = item.status_hadir === 'Hadir' ? 'badge-hadir' : (item.status_hadir === 'Ragu' ? 'badge-ragu' : 'badge-tidak');
-        const paxTxt = item.status_hadir === 'Tidak Hadir' ? '' : ` • ${item.jumlah_pax || 1} pax`;
-        return `
-          <article class="wish-card">
-            <div class="wish-head">
-              <div>
-                <span class="wish-name">${WDD.escapeHtml(item.nama_tamu)}</span>
-                <span class="badge ${bCls}" style="margin-left:6px;">${WDD.escapeHtml(item.status_hadir)}${paxTxt}</span>
-              </div>
-              <span class="wish-time">${WDD.escapeHtml(item.waktu)}</span>
-            </div>
-            <p class="wish-text">${WDD.escapeHtml(item.ucapan)}</p>
-          </article>
-        `;
-      }).join('');
-    },
-
-    renderAmplop() {
-      const WDD = window.WDD;
-      const s = WDD.state.data.pengaturan || {};
-      const enabled = String(s.amplop_aktif || 'true') !== 'false';
-      const rekening = WDD.state.data.rekening || [];
-
-      WDD.$('amplopCatatan').textContent = s.amplop_catatan || '';
-      WDD.$('amplopDisabledMsg').classList.toggle('hidden', enabled);
-      WDD.$('amplopContentWrap').classList.toggle('hidden', !enabled);
-      if (!enabled) return;
-
-      const rekWrap = WDD.$('rekeningList');
-      rekWrap.innerHTML = rekening.map((r) => `
-        <div class="rek-row-card">
-          <div>
-            <div class="tabular-nums" style="font-weight:700;font-size:0.95rem;">${WDD.escapeHtml(r.bank_nama)} • ${WDD.escapeHtml(r.no_rekening)}</div>
-            <div class="section-sub" style="font-size:0.78rem;">a.n. ${WDD.escapeHtml(r.atas_nama)}</div>
-          </div>
-          <button class="btn btn-primary btn-sm btn-copy-rek" data-rek="${WDD.escapeHtml(r.no_rekening)}" data-bank="${WDD.escapeHtml(r.bank_nama)}" type="button">Salin</button>
-        </div>
-      `).join('');
-
-      rekWrap.querySelectorAll('.btn-copy-rek').forEach((btn) => {
-        btn.addEventListener('click', () => WDD.copyText(btn.dataset.rek, `No. Rekening ${btn.dataset.bank}`));
-      });
-
-      const qrisBox = WDD.$('qrisDisplayBox');
-      if (s.qris_url) {
-        WDD.$('qrisDisplayImg').src = s.qris_url;
-        qrisBox.classList.remove('hidden');
-      } else qrisBox.classList.add('hidden');
-
-      const kadoBox = WDD.$('kadoDisplayBox');
-      if (s.kado_alamat) {
-        WDD.$('kadoPenerimaText').textContent = s.kado_nama_penerima || '';
-        WDD.$('kadoAlamatText').textContent = s.kado_alamat || '';
-        WDD.$('kadoHpText').textContent = s.kado_no_hp ? `Telp/WA: ${s.kado_no_hp}` : '';
-        kadoBox.classList.remove('hidden');
-      } else kadoBox.classList.add('hidden');
-    },
-
-    renderInfo() {
-      const WDD = window.WDD;
-      const s = WDD.state.data.pengaturan || {};
-
-      WDD.$('infoJamOperasional').textContent = s.jam_operasional || '';
-      WDD.$('infoLinkMedsos').textContent = s.link_medsos || '';
-
-      const kontakWrap = WDD.$('infoKontakKeluarga');
-      const contacts = [
-        { nama: s.kontak_keluarga_1_nama, wa: s.kontak_keluarga_1_wa },
-        { nama: s.kontak_keluarga_2_nama, wa: s.kontak_keluarga_2_wa }
-      ].filter((c) => c.nama || c.wa);
-
-      kontakWrap.innerHTML = contacts.map((c) => {
-        const waHref = `https://wa.me/${WDD.formatWaNumber(c.wa)}`;
-        return `
-          <a class="btn btn-outline btn-sm" style="justify-content:space-between;" href="${waHref}" target="_blank" rel="noopener">
-            <span>${WDD.escapeHtml(c.nama || 'Kontak Keluarga')}</span>
-            <strong>${WDD.escapeHtml(c.wa || '')}</strong>
-          </a>
-        `;
-      }).join('');
-
-      WDD.$('infoMapAddress').textContent = [s.resepsi_tempat || s.akad_tempat, s.resepsi_alamat || s.akad_alamat].filter(Boolean).join(' — ');
-      WDD.renderGoogleMapEmbed(WDD.$('infoMapEmbedWrap'), WDD.$('btnInfoOpenMaps'), s);
-
-      const supportRaw = s.wa_support || '0851-1314-8357';
-      const supLink = WDD.$('infoWaSupportLink');
-      supLink.href = `https://wa.me/${WDD.formatWaNumber(supportRaw)}`;
-      supLink.textContent = `Hub Asix Studio ${supportRaw}`;
-
-      WDD.renderQrCard('infoQrCanvas');
     }
-  };
 
-  if (window.WDD) {
-    window.WDD.public = PublicModule;
+    // Lapis 3: URL Maps berbasis /maps/place/
+    const placeMatch = rawUrl.match(/\/maps\/place\/([^/]+)/i);
+    if (placeMatch && placeMatch[1]) {
+      const place = decodeURIComponent(placeMatch[1].replace(/\+/g, ' '));
+      return {
+        embedUrl: `https://maps.google.com/maps?q=${encodeURIComponent(place)}&t=&z=15&ie=UTF8&iwloc=&output=embed`,
+        externalUrl: rawUrl
+      };
+    }
+
+    // Lapis 4: Fallback alamat teks
+    if (rawAddress) {
+      return {
+        embedUrl: `https://maps.google.com/maps?q=${encodeURIComponent(rawAddress)}&t=&z=15&ie=UTF8&iwloc=&output=embed`,
+        externalUrl: rawUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(rawAddress)}`
+      };
+    }
+
+    return { embedUrl: '', externalUrl: '' };
   }
+
+  function mountLazyGoogleMaps(settings) {
+    const container = document.getElementById('acaraMapsContainer');
+    const topBtn = document.getElementById('btnOpenMapsTop');
+    if (!container) return;
+
+    const { embedUrl, externalUrl } = resolveGoogleMapsEmbed(settings);
+    if (topBtn) {
+      if (externalUrl) {
+        topBtn.href = externalUrl;
+        topBtn.classList.remove('is-hidden');
+      } else {
+        topBtn.classList.add('is-hidden');
+      }
+    }
+
+    if (!embedUrl) {
+      container.innerHTML = '<div class="map-placeholder">Lokasi Google Maps belum diatur.</div>';
+      return;
+    }
+
+    if (mapsMountedSignature === embedUrl && container.dataset.mapLoaded === '1') return;
+    mapsMountedSignature = embedUrl;
+    container.dataset.mapLoaded = '0';
+
+    const injectIframe = () => {
+      if (container.dataset.mapLoaded === '1') return;
+      container.dataset.mapLoaded = '1';
+      container.innerHTML = `
+        <div class="map-frame-wrap">
+          <iframe src="${embedUrl}" title="Peta Lokasi Pernikahan" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>`;
+    };
+
+    const startObserver = () => {
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            injectIframe();
+          }
+        }, { rootMargin: '220px 0px' });
+        io.observe(container);
+      } else {
+        injectIframe();
+      }
+    };
+
+    if (!window.__asixCoverOpened) {
+      window.addEventListener('asix:cover-opened', startObserver, { once: true });
+    } else {
+      startObserver();
+    }
+  }
+
+  /* ======================= COVER SPARKLES (<12 GPU PARTICLES) ======================= */
+  function renderCoverSparkles(enabled) {
+    const box = document.getElementById('coverSparkles');
+    if (!box) return;
+    if (String(enabled || 'true').toLowerCase() === 'false') {
+      box.innerHTML = '';
+      return;
+    }
+    if (box.children.length > 0) return;
+    const coords = [
+      [12, 18, 4.2, 0], [84, 14, 5.1, 0.8], [22, 72, 4.8, 1.4],
+      [78, 66, 3.9, 0.4], [50, 12, 5.4, 1.9], [14, 44, 4.6, 2.2],
+      [88, 42, 4.3, 1.1], [35, 84, 5.0, 0.6], [66, 82, 4.1, 1.7]
+    ];
+    box.innerHTML = coords.map(([l, t, dur, del]) =>
+      `<span class="sparkle-dot" style="left:${l}%;top:${t}%;--sp-dur:${dur}s;--sp-del:${del}s"></span>`
+    ).join('');
+  }
+
+  /* ======================= GOOGLE CALENDAR LINK ======================= */
+  function buildCalendarLink(s) {
+    const couple = [s.wanita_panggilan || 'Cinta', s.pria_panggilan || 'Rangga'].join(' & ');
+    const title = `Pernikahan ${couple}`;
+    const startDt = new Date(s.hari_h_iso || '2027-02-14T08:00:00+07:00');
+    const validStart = isNaN(startDt.getTime()) ? new Date() : startDt;
+    const endDt = new Date(validStart.getTime() + 4 * 60 * 60 * 1000);
+    const fmt = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const loc = s.resepsi_tempat || s.akad_tempat || '';
+    const details = `${s.tagline || title}\n${s.akad_judul || 'Akad'}: ${s.akad_waktu || ''}\n${s.resepsi_judul || 'Resepsi'}: ${s.resepsi_waktu || ''}`;
+    const p = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: title,
+      dates: `${fmt(validStart)}/${fmt(endDt)}`,
+      details,
+      location: loc
+    });
+    return `https://calendar.google.com/calendar/render?${p.toString()}`;
+  }
+
+  /* ======================= COUNTDOWN ======================= */
+  function startCountdown(isoString) {
+    if (countdownTimer) clearInterval(countdownTimer);
+    const target = new Date(isoString || '2027-02-14T08:00:00+07:00').getTime();
+    const dEl = document.getElementById('cdDays');
+    const hEl = document.getElementById('cdHours');
+    const mEl = document.getElementById('cdMins');
+    const sEl = document.getElementById('cdSecs');
+    if (!dEl) return;
+
+    const tick = () => {
+      const diff = Math.max(0, target - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const sec = Math.floor((diff % 60000) / 1000);
+      dEl.textContent = String(d).padStart(2, '0');
+      hEl.textContent = String(h).padStart(2, '0');
+      mEl.textContent = String(m).padStart(2, '0');
+      sEl.textContent = String(sec).padStart(2, '0');
+    };
+    tick();
+    countdownTimer = setInterval(tick, 1000);
+  }
+
+  /* ======================= MAIN PUBLIC RENDERER ======================= */
+  function renderPublicView() {
+    const { AppState, escapeHtml, applyHeroAnimation, formatWaUrl, renderQrInvitationCard } = window.AsixCore;
+    const s = AppState.pengaturan || {};
+    const wanita = s.wanita_panggilan || 'Cinta';
+    const pria = s.pria_panggilan || 'Rangga';
+    const coupleLine = `${wanita} & ${pria}`;
+    const heroAnim = s.hero_animation || 'fade-slide';
+
+    // 1. Cover & Desktop Sticky Poster
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || ''; };
+    setTxt('coverMonogram', s.monogram_teks || `${wanita[0] || 'C'} & ${pria[0] || 'R'}`);
+    setTxt('posterMonogramPill', s.monogram_teks || `${wanita[0] || 'C'} & ${pria[0] || 'R'}`);
+    setTxt('coverTagline', s.tagline || `The Wedding of ${coupleLine}`);
+    setTxt('posterTagline', s.tagline || `The Wedding of ${coupleLine}`);
+    setTxt('heroTaglineLabel', s.tagline || `The Wedding of ${coupleLine}`);
+    setTxt('coverDateText', s.tanggal_tampil || 'Minggu, 14 Februari 2027');
+    setTxt('posterDateText', s.tanggal_tampil || 'Minggu, 14 Februari 2027');
+    setTxt('acaraTanggalTampil', s.tanggal_tampil || 'Minggu, 14 Februari 2027');
+    setTxt('coverGreetingLabel', s.cover_sapaan || 'Kepada Yth. Bapak/Ibu/Saudara/i');
+    setTxt('coverGuestName', AppState.guestName);
+    setTxt('posterGuestBadge', `Tamu Kehormatan: ${AppState.guestName}`);
+
+    applyHeroAnimation(document.getElementById('coverBrideName'), wanita, heroAnim);
+    applyHeroAnimation(document.getElementById('coverGroomName'), pria, heroAnim);
+    applyHeroAnimation(document.getElementById('posterCoupleHero'), coupleLine, heroAnim);
+    applyHeroAnimation(document.getElementById('mainHeroTitle'), coupleLine, heroAnim);
+    renderCoverSparkles(s.cover_sparkle);
+
+    // Cover & Poster Background Photos
+    ['coverBgPhoto', 'posterBgPhoto'].forEach((id) => {
+      const img = document.getElementById(id);
+      if (!img) return;
+      if (s.cover_foto_url) {
+        img.src = s.cover_foto_url;
+        img.classList.remove('is-hidden');
+      } else {
+        img.classList.add('is-hidden');
+      }
+    });
+
+    // Hero Pembuka & Ayat
+    setTxt('heroOpeningText', s.cover_pembuka || '');
+    const ayatBox = document.getElementById('heroAyatBox');
+    if (s.ayat_kutipan) {
+      setTxt('heroAyatText', `"${s.ayat_kutipan}"`);
+      setTxt('heroAyatSource', s.ayat_sumber || '');
+      ayatBox?.classList.remove('is-hidden');
+    } else {
+      ayatBox?.classList.add('is-hidden');
+    }
+
+    // 2. Mempelai
+    renderAvatar('wanitaAvatar', s.wanita_foto_url, wanita[0] || 'C');
+    renderAvatar('priaAvatar', s.pria_foto_url, pria[0] || 'R');
+    setTxt('wanitaNamaLengkap', s.wanita_nama_lengkap || wanita);
+    setTxt('wanitaOrtu', s.wanita_ortu || '');
+    setTxt('priaNamaLengkap', s.pria_nama_lengkap || pria);
+    setTxt('priaOrtu', s.pria_ortu || '');
+    renderIgLink('wanitaIgLink', s.wanita_ig);
+    renderIgLink('priaIgLink', s.pria_ig);
+
+    // 3. Countdown, Jadwal, Calendar & Lazy Maps
+    startCountdown(s.hari_h_iso);
+    setTxt('akadJudul', s.akad_judul || 'Akad Nikah');
+    setTxt('akadTanggal', s.akad_tanggal || s.tanggal_tampil || '');
+    setTxt('akadWaktu', s.akad_waktu || '');
+    setTxt('akadTempat', s.akad_tempat || '');
+    setTxt('akadAlamat', s.akad_alamat || '');
+
+    setTxt('resepsiJudul', s.resepsi_judul || 'Resepsi Pernikahan');
+    setTxt('resepsiTanggal', s.resepsi_tanggal || s.tanggal_tampil || '');
+    setTxt('resepsiWaktu', s.resepsi_waktu || '');
+    setTxt('resepsiTempat', s.resepsi_tempat || '');
+    setTxt('resepsiAlamat', s.resepsi_alamat || '');
+
+    const calBtn = document.getElementById('btnAddCalendar');
+    if (calBtn) calBtn.href = buildCalendarLink(s);
+    mountLazyGoogleMaps(s);
+
+    // 4. Galeri
+    const galSec = document.getElementById('sec-galeri');
+    const galGrid = document.getElementById('galeriGrid');
+    if (galGrid) {
+      if (!AppState.galeri.length) {
+        galSec?.classList.add('is-hidden');
+      } else {
+        galSec?.classList.remove('is-hidden');
+        galGrid.innerHTML = AppState.galeri.map((g) => `
+          <button type="button" class="gallery-item" data-lightbox-src="${escapeHtml(g.foto_url)}" data-lightbox-cap="${escapeHtml(g.judul)}">
+            <img src="${escapeHtml(g.foto_url)}" alt="${escapeHtml(g.judul)}" loading="lazy" decoding="async" />
+            ${g.judul ? `<span class="gallery-caption">${escapeHtml(g.judul)}</span>` : ''}
+          </button>`).join('');
+      }
+    }
+
+    // 5. Love Story
+    const stSec = document.getElementById('sec-story');
+    const stList = document.getElementById('loveStoryList');
+    if (stList) {
+      if (!AppState.loveStory.length) {
+        stSec?.classList.add('is-hidden');
+      } else {
+        stSec?.classList.remove('is-hidden');
+        stList.innerHTML = AppState.loveStory.map((st) => `
+          <article class="lux-card story-node">
+            ${st.tahun ? `<span class="story-year">${escapeHtml(st.tahun)}</span>` : ''}
+            <h3 style="margin:0 0 0.35rem;font-family:var(--font-serif);font-size:1.25rem">${escapeHtml(st.judul)}</h3>
+            <p style="margin:0;font-size:0.88rem;color:var(--text-secondary)">${escapeHtml(st.cerita)}</p>
+            ${st.foto_url ? `<img src="${escapeHtml(st.foto_url)}" alt="${escapeHtml(st.judul)}" class="story-photo" loading="lazy" decoding="async" />` : ''}
+          </article>`).join('');
+      }
+    }
+
+    // 6. Dresscode, Streaming & Adab (Auto-Hide)
+    let hasPanduan = false;
+    const cardDress = document.getElementById('cardDresscode');
+    if (s.dresscode_judul || s.dresscode_catatan || s.dresscode_warna) {
+      hasPanduan = true;
+      cardDress?.classList.remove('is-hidden');
+      setTxt('dresscodeJudul', s.dresscode_judul || 'Dresscode');
+      setTxt('dresscodeCatatan', s.dresscode_catatan || '');
+      const swBox = document.getElementById('dresscodeSwatches');
+      if (swBox) {
+        const colors = String(s.dresscode_warna || '').split(',').map((c) => c.trim()).filter(Boolean);
+        swBox.innerHTML = colors.map((hex) => `
+          <span class="swatch-chip">
+            <span class="swatch-dot" style="background:${escapeHtml(hex)}"></span>
+            <span>${escapeHtml(hex)}</span>
+          </span>`).join('');
+      }
+    } else {
+      cardDress?.classList.add('is-hidden');
+    }
+
+    const cardStream = document.getElementById('cardStreaming');
+    if (s.streaming_url) {
+      hasPanduan = true;
+      cardStream?.classList.remove('is-hidden');
+      setTxt('streamingJudul', s.streaming_judul || 'Live Streaming');
+      setTxt('streamingCatatan', s.streaming_catatan || '');
+      const stBtn = document.getElementById('streamingLinkBtn');
+      if (stBtn) stBtn.href = s.streaming_url;
+    } else {
+      cardStream?.classList.add('is-hidden');
+    }
+
+    const cardAdab = document.getElementById('cardAdab');
+    if (s.adab_catatan) {
+      hasPanduan = true;
+      cardAdab?.classList.remove('is-hidden');
+      setTxt('adabJudul', s.adab_judul || 'Adab Walimah');
+      setTxt('adabCatatan', s.adab_catatan || '');
+    } else {
+      cardAdab?.classList.add('is-hidden');
+    }
+    document.getElementById('sec-panduan')?.classList.toggle('is-hidden', !hasPanduan);
+
+    // 7. RSVP Stats, Daftar Hadir & Feed
+    renderRsvpPublic();
+    const rsvpNamaInp = document.getElementById('rsvpNama');
+    if (rsvpNamaInp && !rsvpNamaInp.value && AppState.guestName !== 'Tamu Undangan') {
+      rsvpNamaInp.value = AppState.guestName;
+    }
+
+    // 8. Amplop Digital, QRIS & Kado
+    const ampSec = document.getElementById('sec-amplop');
+    const amplopOn = String(s.amplop_aktif || 'true').toLowerCase() !== 'false';
+    ampSec?.classList.toggle('is-hidden', !amplopOn);
+    setTxt('amplopCatatan', s.amplop_catatan || '');
+
+    const rekList = document.getElementById('rekeningList');
+    if (rekList) {
+      rekList.innerHTML = AppState.rekening.map((r) => `
+        <div class="lux-card bank-card">
+          <div>
+            <div style="font-size:0.78rem;color:var(--text-muted);font-weight:700">${escapeHtml(r.bank_nama)}</div>
+            <div class="bank-num">${escapeHtml(r.no_rekening)}</div>
+            <div style="font-size:0.84rem">a.n. ${escapeHtml(r.atas_nama)}</div>
+          </div>
+          <button type="button" class="btn-outline" data-copy-val="${escapeHtml(r.no_rekening)}" data-copy-lbl="Nomor rekening ${escapeHtml(r.bank_nama)} disalin!">Salin No. Rek</button>
+        </div>`).join('');
+    }
+
+    const qrisBox = document.getElementById('qrisPublicBox');
+    const qrisImg = document.getElementById('qrisPublicImg');
+    if (s.qris_url && qrisImg) {
+      qrisImg.src = s.qris_url;
+      qrisBox?.classList.remove('is-hidden');
+    } else {
+      qrisBox?.classList.add('is-hidden');
+    }
+
+    const kadoBox = document.getElementById('kadoFisikBox');
+    if (s.kado_alamat) {
+      kadoBox?.classList.remove('is-hidden');
+      setTxt('kadoPenerima', s.kado_nama_penerima || coupleLine);
+      setTxt('kadoAlamat', s.kado_alamat || '');
+      setTxt('kadoNoHp', s.kado_no_hp ? `Telp/WA: ${s.kado_no_hp}` : '');
+    } else {
+      kadoBox?.classList.add('is-hidden');
+    }
+
+    // 9. Info Section & Floating WA
+    setTxt('infoNamaApp', s.nama_app || 'Asix Wedding Digital');
+    setTxt('infoJamOperasional', s.jam_operasional || '');
+    setTxt('infoMedsos', s.link_medsos || '');
+
+    const kontakWrap = document.getElementById('infoKontakKeluarga');
+    if (kontakWrap) {
+      const btns = [];
+      if (s.kontak_keluarga_1_wa) {
+        btns.push(`<a class="btn-outline" href="${formatWaUrl(s.kontak_keluarga_1_wa)}" target="_blank" rel="noopener noreferrer">WA ${escapeHtml(s.kontak_keluarga_1_nama || 'Keluarga 1')}</a>`);
+      }
+      if (s.kontak_keluarga_2_wa) {
+        btns.push(`<a class="btn-outline" href="${formatWaUrl(s.kontak_keluarga_2_wa)}" target="_blank" rel="noopener noreferrer">WA ${escapeHtml(s.kontak_keluarga_2_nama || 'Keluarga 2')}</a>`);
+      }
+      kontakWrap.innerHTML = btns.join('');
+    }
+
+    const supPhone = s.wa_support || '0851-1314-8357';
+    const supLink = document.getElementById('infoSupportWaLink');
+    if (supLink) {
+      supLink.href = formatWaUrl(supPhone);
+      supLink.textContent = supPhone;
+    }
+
+    const floatWa = document.getElementById('floatingWaBtn');
+    if (floatWa) {
+      const targetWa = s.wa_admin || s.kontak_keluarga_1_wa || supPhone;
+      floatWa.href = formatWaUrl(targetWa, `Halo, saya ${AppState.guestName}, ingin menanyakan informasi undangan pernikahan ${coupleLine}.`);
+    }
+
+    renderQrInvitationCard();
+  }
+
+  function renderAvatar(elId, url, initial) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const { escapeHtml } = window.AsixCore;
+    if (url) {
+      el.innerHTML = `<img src="${escapeHtml(url)}" alt="Foto Mempelai" loading="lazy" decoding="async" />`;
+    } else {
+      el.innerHTML = `<span class="couple-avatar-fallback">${escapeHtml(initial)}</span>`;
+    }
+  }
+
+  function renderIgLink(elId, handle) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const clean = String(handle || '').trim();
+    if (!clean) {
+      el.classList.add('is-hidden');
+      return;
+    }
+    const user = clean.replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/$/, '');
+    el.href = `https://instagram.com/${encodeURIComponent(user)}`;
+    el.textContent = `@${user}`;
+    el.classList.remove('is-hidden');
+  }
+
+  function renderRsvpPublic() {
+    const { AppState, escapeHtml } = window.AsixCore;
+    const st = AppState.rsvpStats || {};
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v || 0); };
+    set('statHadir', st.totalHadir);
+    set('statPax', st.totalPaxHadir);
+    set('statRagu', st.totalRagu);
+    set('statUcapan', st.totalUcapan);
+
+    const hadirBox = document.getElementById('daftarHadirBox');
+    const hadirPills = document.getElementById('daftarHadirPills');
+    const listHadir = Array.isArray(st.daftarHadir) ? st.daftarHadir : [];
+    if (hadirBox && hadirPills) {
+      if (!listHadir.length) {
+        hadirBox.classList.add('is-hidden');
+      } else {
+        hadirBox.classList.remove('is-hidden');
+        hadirPills.innerHTML = listHadir.map((it) =>
+          `<span class="attendee-pill">${escapeHtml(it.nama_tamu)} (${it.jumlah_pax} pax)</span>`
+        ).join('');
+      }
+    }
+
+    const feed = document.getElementById('wishesFeed');
+    if (feed) {
+      if (!AppState.rsvp.length) {
+        feed.innerHTML = '<div class="lux-card text-muted" style="text-align:center">Belum ada ucapan. Jadilah yang pertama mengirim doa restu!</div>';
+      } else {
+        feed.innerHTML = AppState.rsvp.map((it) => {
+          const cls = it.status_hadir === 'Hadir' ? 'status-hadir' : (it.status_hadir === 'Ragu' ? 'status-ragu' : 'status-tidak');
+          const paxTxt = it.status_hadir === 'Tidak Hadir' ? '' : ` • ${it.jumlah_pax || 1} pax`;
+          return `
+            <article class="wish-item">
+              <div class="wish-head">
+                <span class="wish-name">${escapeHtml(it.nama_tamu)}</span>
+                <span class="status-badge ${cls}">${escapeHtml(it.status_hadir)}${paxTxt}</span>
+              </div>
+              <p class="wish-msg">${escapeHtml(it.ucapan)}</p>
+              <div class="wish-time">${escapeHtml(it.waktu)}</div>
+            </article>`;
+        }).join('');
+      }
+    }
+  }
+
+  /* ======================= PUBLIC INTERACTIONS ======================= */
+  function initPublic() {
+    const { AppState, AsixAdapter, showToast, openModal, copyText, playRealMp3, getShareBaseLink } = window.AsixCore;
+
+    // 1. Tombol Buka Undangan — INSTAN <200ms + Trigger Pure MP3 + Lazy Maps
+    document.getElementById('btnOpenInvitation')?.addEventListener('click', () => {
+      const cover = document.getElementById('coverOverlay');
+      AppState.coverOpened = true;
+      window.__asixCoverOpened = true;
+      document.body.classList.remove('is-locked-scroll');
+      playRealMp3();
+      if (cover) {
+        cover.classList.add('is-closing');
+        setTimeout(() => cover.classList.add('is-hidden'), 260);
+      }
+      window.dispatchEvent(new CustomEvent('asix:cover-opened'));
+    });
+
+    // 2. RSVP Status -> toggle Pax visibility
+    const statusSel = document.getElementById('rsvpStatus');
+    const paxGroup = document.getElementById('rsvpPaxGroup');
+    statusSel?.addEventListener('change', () => {
+      if (paxGroup) paxGroup.classList.toggle('is-hidden', statusSel.value === 'Tidak Hadir');
+    });
+
+    // 3. Submit RSVP
+    document.getElementById('rsvpForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitRsvp');
+      const nama_tamu = (document.getElementById('rsvpNama')?.value || '').trim();
+      const status_hadir = document.getElementById('rsvpStatus')?.value || 'Hadir';
+      const jumlah_pax = status_hadir === 'Tidak Hadir' ? 0 : parseInt(document.getElementById('rsvpPax')?.value || '1', 10);
+      const ucapan = (document.getElementById('rsvpUcapan')?.value || '').trim();
+      if (!nama_tamu || !ucapan) return showToast('Nama dan ucapan wajib diisi.', 'error');
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Mengirim...'; }
+      try {
+        const res = await AsixAdapter.submitRsvp({ nama_tamu, status_hadir, jumlah_pax, ucapan });
+        if (!res || !res.ok) throw new Error(res?.error || 'Gagal menyimpan RSVP.');
+        AppState.rsvp = res.rsvp || AppState.rsvp;
+        AppState.rsvpStats = res.rsvpStats || AppState.rsvpStats;
+        renderRsvpPublic();
+        document.getElementById('rsvpUcapan').value = '';
+        showToast(res.message || 'Terima kasih atas konfirmasi & doa restunya!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Gagal mengirim RSVP.', 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Kirim Konfirmasi & Ucapan'; }
+      }
+    });
+
+    // 4. Delegated Copy & Lightbox clicks
+    document.addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('[data-copy-val]');
+      if (copyBtn) {
+        copyText(copyBtn.getAttribute('data-copy-val'), copyBtn.getAttribute('data-copy-lbl'));
+      }
+      const lbBtn = e.target.closest('[data-lightbox-src]');
+      if (lbBtn) {
+        const img = document.getElementById('lightboxImg');
+        const cap = document.getElementById('lightboxCaption');
+        if (img) img.src = lbBtn.getAttribute('data-lightbox-src');
+        if (cap) cap.textContent = lbBtn.getAttribute('data-lightbox-cap') || '';
+        openModal('modalLightbox');
+      }
+    });
+
+    // 5. QRIS Zoom & Copy Kado
+    const openQrisZoom = () => {
+      const qrisSrc = AppState.pengaturan?.qris_url;
+      if (!qrisSrc) return;
+      document.getElementById('lightboxImg').src = qrisSrc;
+      document.getElementById('lightboxCaption').textContent = 'Scan QRIS Tanda Kasih';
+      openModal('modalLightbox');
+    };
+    document.getElementById('btnZoomQris')?.addEventListener('click', openQrisZoom);
+    document.getElementById('qrisPublicImg')?.addEventListener('click', openQrisZoom);
+
+    document.getElementById('btnCopyKado')?.addEventListener('click', () => {
+      const s = AppState.pengaturan || {};
+      const txt = `${s.kado_nama_penerima || ''}\n${s.kado_alamat || ''}\n${s.kado_no_hp || ''}`.trim();
+      copyText(txt, 'Alamat kado berhasil disalin!');
+    });
+
+    // 6. Download QR Card PNG & Copy Link Undangan
+    document.getElementById('btnDownloadQrPng')?.addEventListener('click', () => {
+      const canvas = document.getElementById('publicQrCanvas');
+      if (!canvas) return;
+      try {
+        const a = document.createElement('a');
+        a.download = 'Kartu-QR-Undangan-Asix.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast('Kartu QR PNG sedang diunduh.', 'success');
+      } catch (_) {
+        showToast('QR masih dimuat. Coba ulang beberapa detik lagi.', 'error');
+      }
+    });
+
+    document.getElementById('btnCopyInviteLink')?.addEventListener('click', () => {
+      copyText(getShareBaseLink(''), 'Link undangan berhasil disalin!');
+    });
+
+    // 7. Tombol Admin di Halaman Info (Langsung Respon!)
+    document.getElementById('btnOpenAdminLogin')?.addEventListener('click', () => {
+      if (typeof window.openAdminEntryFlow === 'function') window.openAdminEntryFlow();
+    });
+
+    // 8. ScrollSpy for Desktop Pills & Mobile Bottom Nav
+    const navSections = ['sec-mempelai', 'sec-acara', 'sec-galeri', 'sec-story', 'sec-rsvp', 'sec-amplop', 'sec-info'];
+    if ('IntersectionObserver' in window) {
+      const navObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          document.querySelectorAll('[data-nav-target]').forEach((link) => {
+            link.classList.toggle('is-active', link.getAttribute('data-nav-target') === id);
+          });
+        });
+      }, { rootMargin: '-35% 0px -55% 0px' });
+
+      navSections.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) navObserver.observe(el);
+      });
+    }
+  }
+
+  window.renderPublicView = renderPublicView;
+  window.renderRsvpPublic = renderRsvpPublic;
+  window.initPublic = initPublic;
 })();

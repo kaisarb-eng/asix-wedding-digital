@@ -1,9 +1,8 @@
 {
   "name": "Asix Wedding Digital",
   "short_name": "Asix Wedding",
-  "description": "Undangan Pernikahan Digital Elegan, Interaktif & Siap Custom",
+  "description": "Undangan Pernikahan Digital Elegan & Modern - Hybrid White-Label by Asix Studio",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#040E24",
